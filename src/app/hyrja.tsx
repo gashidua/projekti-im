@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, Stack } from "expo-router";
 import type { User } from "@supabase/supabase-js";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { FadeIn, Icon, palette, ui } from "@/components/design";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Action, FadeIn, fontFamily, gradients, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 
 export default function Hyrja() {
@@ -77,21 +77,15 @@ export default function Hyrja() {
           <Text style={styles.text}>Ke hyrë me llogarinë:</Text>
           <Text selectable style={styles.email}>{user.email}</Text>
           <Link href="/" style={styles.link}>Shiko eventet →</Link>
-          <Pressable accessibilityRole="button" disabled={busy} onPress={() => void signOut()} style={styles.button}>
-            <Text style={styles.buttonText}>{busy ? "Duke pritur…" : "Dil nga llogaria"}</Text>
-          </Pressable>
+          <Action secondary disabled={busy} onPress={() => void signOut()}>{busy ? "Duke pritur…" : "Dil nga llogaria"}</Action>
         </> : <>
           <Text style={styles.text}>Përdor email-in tënd për të hyrë ose krijuar llogari.</Text>
           <Text style={styles.fieldLabel}>Email-i</Text>
           <TextInput accessibilityLabel="Email-i" placeholder="ti@shembull.com" placeholderTextColor={palette.muted} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" value={email} onChangeText={setEmail} editable={!busy} style={styles.input} />
           <Text style={styles.fieldLabel}>Fjalëkalimi</Text>
           <TextInput accessibilityLabel="Fjalëkalimi" placeholder="Fjalëkalimi" secureTextEntry autoCapitalize="none" autoCorrect={false} value={password} onChangeText={setPassword} editable={!busy} style={styles.input} />
-          <Pressable accessibilityRole="button" disabled={busy || !supabase} onPress={() => void authenticate(false)} style={styles.button}>
-            <Text style={styles.buttonText}>{busy ? "Duke pritur…" : "Hyr"}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" disabled={busy || !supabase} onPress={() => void authenticate(true)} style={styles.button}>
-            <Text style={styles.buttonText}>Krijo llogari</Text>
-          </Pressable>
+          <Action icon="arrow" disabled={busy || !supabase} onPress={() => void authenticate(false)}>{busy ? "Duke pritur…" : "Hyr"}</Action>
+          <Action secondary icon="user" disabled={busy || !supabase} onPress={() => void authenticate(true)}>Krijo llogari</Action>
         </>}
         {supabaseConfigError || message ? <Text accessibilityLiveRegion="polite" style={styles.text}>{supabaseConfigError || message}</Text> : null}
         </View>
@@ -102,16 +96,14 @@ export default function Hyrja() {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: 22, paddingBottom: 48, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  intro: { padding: 32, gap: 15, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: '#16224d', backgroundImage: 'linear-gradient(125deg, #142148, #503a8e)' },
-  brand: { fontSize: 32, color: '#fff', fontWeight: '800', letterSpacing: -1 },
-  introText: { color: '#d7cbff', fontSize: 16 },
+  intro: { padding: 32, gap: 15, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: palette.navy, backgroundImage: gradients.navy },
+  brand: { fontFamily, fontSize: 32, color: '#fff', fontWeight: '800', letterSpacing: -1 },
+  introText: { color: '#d7cbff', fontFamily, fontSize: 16 },
   panel: { backgroundColor: '#fff', padding: 26, gap: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, borderWidth: 1, borderColor: palette.line },
-  fieldLabel: { color: palette.ink, fontSize: 13, fontWeight: '600', marginBottom: -10 },
-  title: { fontSize: 28, fontWeight: "700", color: "#0f172a" },
-  text: { fontSize: 16, color: "#334155", lineHeight: 24 },
-  email: { fontSize: 20, fontWeight: "600", color: "#0f172a" },
+  fieldLabel: { color: palette.ink, fontFamily, fontSize: 13, fontWeight: '600', marginBottom: -10 },
+  title: { fontFamily, fontSize: 28, fontWeight: "700", color: "#202943" },
+  text: { fontFamily, fontSize: 16, color: "#202943", lineHeight: 24 },
+  email: { fontFamily, fontSize: 20, fontWeight: "600", color: "#202943" },
   input: { ...ui.input },
-  button: { backgroundColor: palette.blue, padding: 16, borderRadius: 12, alignItems: "center" },
-  buttonText: { color: "white", fontWeight: "700", fontSize: 16 },
-  link: { color: "#1d4ed8", fontSize: 17, paddingVertical: 12 },
+  link: { color: "#3155D9", fontFamily, fontSize: 17, paddingVertical: 12 },
 });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Action, fontFamily } from '@/components/design';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event } from '@/types/event';
@@ -77,7 +78,7 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
             accessibilityLabel="Titulli i eventit"
             onChangeText={(value) => setDraft((current) => ({ ...current, titulli: value }))}
             placeholder="Titulli i eventit"
-            placeholderTextColor="#475569"
+            placeholderTextColor="#737C91"
             style={styles.input}
             value={draft.titulli}
           />
@@ -86,7 +87,7 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
               accessibilityLabel="Data e eventit"
               onChangeText={(value) => setDraft((current) => ({ ...current, data: value }))}
               placeholder="Data: VVVV-MM-DD"
-              placeholderTextColor="#475569"
+              placeholderTextColor="#737C91"
               style={[styles.input, styles.halfInput]}
               value={draft.data}
             />
@@ -94,7 +95,7 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
               accessibilityLabel="Ora e eventit"
               onChangeText={(value) => setDraft((current) => ({ ...current, ora: value }))}
               placeholder="Ora: OO:MM"
-              placeholderTextColor="#475569"
+              placeholderTextColor="#737C91"
               style={[styles.input, styles.halfInput]}
               value={draft.ora}
             />
@@ -103,7 +104,7 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
             accessibilityLabel="Vendi i eventit"
             onChangeText={(value) => setDraft((current) => ({ ...current, vendi: value }))}
             placeholder="Vendi"
-            placeholderTextColor="#475569"
+            placeholderTextColor="#737C91"
             style={styles.input}
             value={draft.vendi}
           />
@@ -136,7 +137,7 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
             multiline
             onChangeText={(value) => setDraft((current) => ({ ...current, pershkrimi: value }))}
             placeholder="Përshkrimi"
-            placeholderTextColor="#475569"
+            placeholderTextColor="#737C91"
             style={[styles.input, styles.descriptionInput]}
             value={draft.pershkrimi}
           />
@@ -145,34 +146,26 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
               {formMessage}
             </Text>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            disabled={saving}
-            onPress={() => void saveEvent()}
-            style={[styles.saveButton, saving && styles.disabledButton]}
-          >
-            <Text style={styles.saveText}>{saving ? "Duke ruajtur…" : "Ruaj eventin"}</Text>
-          </Pressable>
+          <Action icon="plus" disabled={saving} onPress={() => void saveEvent()}>
+            {saving ? "Duke ruajtur…" : "Ruaj eventin"}
+          </Action>
         </View>
 
   );
 }
 const styles = StyleSheet.create({
-  form: { gap: 14, padding: 26, borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#e7e9f3', boxShadow: '0 8px 30px rgba(24,35,77,0.04)' },
-  formTitle: { color: '#111b40', fontSize: 27, fontWeight: '800', letterSpacing: -0.7 },
-  formHint: { color: '#69718b', fontSize: 14, lineHeight: 22 },
-  input: { minHeight: 50, paddingHorizontal: 15, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: '#e7e9f3', color: '#111b40', backgroundColor: '#f9faff', fontSize: 15 },
+  form: { gap: 14, padding: 26, borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E7E9F2', boxShadow: '0 8px 30px rgba(24,35,77,0.04)' },
+  formTitle: { color: '#202943', fontFamily, fontSize: 27, fontWeight: '800', letterSpacing: -0.7 },
+  formHint: { color: '#737C91', fontFamily, fontSize: 14, lineHeight: 22 },
+  input: { minHeight: 50, paddingHorizontal: 15, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: '#E7E9F2', color: '#202943', backgroundColor: '#f9faff', fontFamily, fontSize: 15 },
   formRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   halfInput: { flex: 1, minWidth: 135 },
-  fieldLabel: { color: '#111b40', fontSize: 13, fontWeight: '700' },
+  fieldLabel: { color: '#202943', fontFamily, fontSize: 13, fontWeight: '700' },
   categories: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  categoryOption: { paddingHorizontal: 15, paddingVertical: 11, borderRadius: 10, backgroundColor: '#f0edfc' },
-  selectedCategory: { backgroundColor: '#7751dc' },
-  categoryOptionText: { color: '#6344ad', fontSize: 13, fontWeight: '600' },
+  categoryOption: { paddingHorizontal: 15, paddingVertical: 11, borderRadius: 10, backgroundColor: '#F0EDFA' },
+  selectedCategory: { backgroundColor: '#7952C7' },
+  categoryOptionText: { color: '#6344ad', fontFamily, fontSize: 13, fontWeight: '600' },
   selectedCategoryText: { color: '#fff' },
   descriptionInput: { minHeight: 110, textAlignVertical: 'top' },
-  formMessage: { color: '#334155', fontSize: 14, lineHeight: 22 },
-  saveButton: { alignItems: 'center', paddingVertical: 16, borderRadius: 12, backgroundColor: '#3455eb' },
-  disabledButton: { opacity: 0.6 },
-  saveText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  formMessage: { color: '#202943', fontFamily, fontSize: 14, lineHeight: 22 },
 });

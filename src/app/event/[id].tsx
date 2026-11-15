@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Badge, EventArtwork, FadeIn, Icon, palette, ui } from "@/components/design";
+import { Badge, EventArtwork, FadeIn, fontFamily, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 import type { Event } from "@/types/event";
 
@@ -59,7 +59,7 @@ export default function EventDetails() {
       </Pressable>
       {loading ? (
         <View style={styles.state}>
-          <ActivityIndicator size="large" color="#1d4ed8" />
+          <ActivityIndicator size="large" color="#3155D9" />
           <Text style={styles.body}>Duke ngarkuar detajet…</Text>
         </View>
       ) : error ? (
@@ -107,14 +107,14 @@ const styles = StyleSheet.create({
   art: { borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' },
   detailHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   back: { alignSelf: "flex-start", paddingVertical: 8 },
-  backText: { color: "#1d4ed8", fontSize: 15, fontWeight: "700" },
+  backText: { color: "#3155D9", fontFamily, fontSize: 15, fontWeight: "700" },
   state: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 20 },
   card: { gap: 24, padding: 26, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, backgroundColor: "#fff", borderWidth: 1, borderColor: palette.line },
-  category: { color: "#1d4ed8", fontSize: 14, fontWeight: "700" },
-  title: { color: palette.ink, fontSize: 32, fontWeight: "800", letterSpacing: -0.8 },
+  category: { color: "#3155D9", fontFamily, fontSize: 14, fontWeight: "700" },
+  title: { color: palette.ink, fontFamily, fontSize: 32, fontWeight: "800", letterSpacing: -0.8 },
   detailRow: { gap: 5 },
-  label: { color: "#64748b", fontSize: 13, fontWeight: "700" },
-  body: { color: "#334155", fontSize: 16, lineHeight: 24 },
-  retry: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: 10, backgroundColor: "#1d4ed8" },
-  retryText: { color: "#fff", fontSize: 14, fontWeight: "700" },
+  label: { color: "#737C91", fontFamily, fontSize: 13, fontWeight: "700" },
+  body: { color: "#202943", fontFamily, fontSize: 16, lineHeight: 24 },
+  retry: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: 10, backgroundColor: "#3155D9" },
+  retryText: { color: "#fff", fontFamily, fontSize: 14, fontWeight: "700" },
 });
