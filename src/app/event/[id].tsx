@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Badge, EventArtwork, FadeIn, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 import type { Event } from "@/types/event";
 
@@ -22,7 +23,7 @@ export default function EventDetails() {
     try {
       const { data, error: queryError } = await supabase
         .from("eventet")
-        .select("id, titulli, data, ora, vendi, kategoria, pershkrimi")
+        .select("*")
         .eq("id", id)
         .maybeSingle();
 
@@ -52,8 +53,8 @@ export default function EventDetails() {
   }, [loadEvent]);
 
   return (
-    <View style={styles.screen}>
-      <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.back}>
+    <ScrollView style={ui.page} contentContainerStyle={styles.screen}>
+      <Pressable accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} style={styles.back}>
         <Text style={styles.backText}>‹ Kthehu te eventet</Text>
       </Pressable>
       {loading ? (
@@ -70,11 +71,11 @@ export default function EventDetails() {
           </Pressable>
         </View>
       ) : event ? (
-        <View style={styles.card}>
-          <Text style={styles.category}>{event.kategoria}</Text>
+        <FadeIn><View style={styles.art}><EventArtwork event={event} hero /></View><View style={styles.card}>
+          <Badge category={event.kategoria} />
           <Text style={styles.title}>{event.titulli}</Text>
           <View style={styles.detailRow}>
-            <Text style={styles.label}>Data</Text>
+            <View style={styles.detailHeading}><Icon name="calendar" color={palette.violet} /><Text style={styles.label}>Data</Text></View>
             <Text style={styles.body}>
               {new Date(`${event.data}T00:00:00`).toLocaleDateString("sq-XK", {
                 day: "numeric",
@@ -84,31 +85,33 @@ export default function EventDetails() {
             </Text>
           </View>
           <View style={styles.detailRow}>
-            <Text style={styles.label}>Ora</Text>
+            <View style={styles.detailHeading}><Icon name="clock" color={palette.violet} /><Text style={styles.label}>Ora</Text></View>
             <Text style={styles.body}>{event.ora.slice(0, 5)}</Text>
           </View>
           <View style={styles.detailRow}>
-            <Text style={styles.label}>Vendi</Text>
+            <View style={styles.detailHeading}><Icon name="pin" color={palette.violet} /><Text style={styles.label}>Vendi</Text></View>
             <Text style={styles.body}>{event.vendi}</Text>
           </View>
           <View style={styles.detailRow}>
             <Text style={styles.label}>Përshkrimi</Text>
             <Text style={styles.body}>{event.pershkrimi}</Text>
           </View>
-        </View>
+        </View></FadeIn>
       ) : null}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, gap: 16, padding: 20, backgroundColor: "#f8fafc" },
+  screen: { flexGrow: 1, gap: 16, padding: 22, width: '100%', maxWidth: 900, alignSelf: 'center', paddingBottom: 48 },
+  art: { borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' },
+  detailHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   back: { alignSelf: "flex-start", paddingVertical: 8 },
   backText: { color: "#1d4ed8", fontSize: 15, fontWeight: "700" },
   state: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 20 },
-  card: { gap: 20, padding: 20, borderRadius: 16, backgroundColor: "#fff", borderWidth: 1, borderColor: "#e2e8f0" },
+  card: { gap: 24, padding: 26, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, backgroundColor: "#fff", borderWidth: 1, borderColor: palette.line },
   category: { color: "#1d4ed8", fontSize: 14, fontWeight: "700" },
-  title: { color: "#0f172a", fontSize: 26, fontWeight: "800" },
+  title: { color: palette.ink, fontSize: 32, fontWeight: "800", letterSpacing: -0.8 },
   detailRow: { gap: 5 },
   label: { color: "#64748b", fontSize: 13, fontWeight: "700" },
   body: { color: "#334155", fontSize: 16, lineHeight: 24 },
