@@ -154,7 +154,7 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
   );
 }
 const styles = StyleSheet.create({
-  form: { gap: 14, padding: 26, borderRadius: 24, backgroundColor: '#fff', borderWidth: 1, borderColor: '#E7E9F2', boxShadow: '0 8px 30px rgba(24,35,77,0.04)' },
+  form: { gap: 14, padding: 26, borderRadius: 24, backgroundColor: '#090B14', borderWidth: 1, borderColor: '#E7E9F2', boxShadow: '0 8px 30px rgba(24,35,77,0.04)' },
   formTitle: { color: '#202943', fontFamily, fontSize: 27, fontWeight: '800', letterSpacing: -0.7 },
   formHint: { color: '#737C91', fontFamily, fontSize: 14, lineHeight: 22 },
   input: { minHeight: 50, paddingHorizontal: 15, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: '#E7E9F2', color: '#202943', backgroundColor: '#f9faff', fontFamily, fontSize: 15 },

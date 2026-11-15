@@ -4,7 +4,7 @@ import { SymbolView } from 'expo-symbols';
 import type { Event, EventCategory } from '@/types/event';
 import { categoryPhotos } from '@/data/category-photos';
 
-export const palette = { navy: '#151B3D', ink: '#202943', blue: '#3155D9', violet: '#7952C7', pink: '#D96B9B', lavender: '#F0EDFA', muted: '#737C91', line: '#E7E9F2', paper: '#F7F8FC', white: '#FFFFFF' };
+export const palette = { navy: '#151B3D', ink: '#202943', blue: '#3155D9', violet: '#7952C7', pink: '#D96B9B', lavender: '#F0EDFA', muted: '#737C91', line: '#E7E9F2', paper: '#090B14', white: '#FFFFFF' };
 export const gradients = { primary: 'linear-gradient(115deg, #3155D9, #7952C7)', warm: 'linear-gradient(115deg, #D96B9B, #7952C7)', navy: 'linear-gradient(120deg, #151B3D, #3155D9)' };
 export const fontFamily = Platform.select({ ios: 'System', android: 'sans-serif', default: '"Segoe UI", system-ui, -apple-system, sans-serif' });
 export const categories: Record<EventCategory, { icon: string; ios: string; color: string; soft: string }> = {
@@ -107,7 +107,7 @@ export function Skeletons() {
 export const ui = StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.paper },
   container: { width: '100%', maxWidth: 1200, alignSelf: 'center', paddingHorizontal: 22, paddingBottom: 44, gap: 28 },
-  panel: { backgroundColor: '#fff', padding: 24, borderRadius: 22, borderWidth: 1, borderColor: palette.line, boxShadow: '0 8px 32px rgba(24,35,77,0.04)' },
+  panel: { backgroundColor: '#090B14', padding: 24, borderRadius: 22, borderWidth: 1, borderColor: palette.line, boxShadow: '0 8px 32px rgba(24,35,77,0.04)' },
   title: { fontFamily, color: palette.ink, fontSize: 30, fontWeight: '700', letterSpacing: -0.9 },
   body: { fontFamily, color: palette.muted, fontSize: 15, lineHeight: 25 },
   eyebrow: { color: palette.violet, fontSize: 11, letterSpacing: 2, fontWeight: '800' },
