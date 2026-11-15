@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Image, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import type { Event, EventCategory } from '@/types/event';
 
@@ -39,7 +39,7 @@ export function FadeIn({ children }: { children: ReactNode }) {
     void AccessibilityInfo.isReduceMotionEnabled().then(reduce => {
       if (!active || reduce) return;
       opacity.setValue(0);
-      Animated.timing(opacity, { toValue: 1, duration: 450, useNativeDriver: true }).start();
+      Animated.timing(opacity, { toValue: 1, duration: 450, useNativeDriver: Platform.OS !== 'web' }).start();
     });
     return () => { active = false; opacity.stopAnimation(); };
   }, [opacity]);

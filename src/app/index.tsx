@@ -6,6 +6,7 @@ import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event, type EventCategory } from '@/types/event';
 import { Action, Badge, categories, EventArtwork, FadeIn, Icon, palette, Skeletons, ui } from '@/components/design';
 import { EventForm } from '@/components/EventForm';
+import { filterEvents, isEventDate } from '@/lib/event-filters';
 
 function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 export default function Index() {
@@ -37,11 +38,11 @@ export default function Index() {
     if (!supabase) return;
     let active = true;
     void supabase.auth.getSession().then(({ data }) => { if (active) setUser(data.session?.user ?? null); }).catch(() => {});
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); void loadEvents(); });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [loadEvents]);
-  const dateInvalid = Boolean(date) && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00`)) || new Date(`${date}T00:00:00`).getDate() !== Number(date.slice(-2)));
-  const visible = events.filter(e => (!mine || Boolean(user && e.pronari_id === user.id)) && (!category || e.kategoria === category) && e.titulli.toLocaleLowerCase('sq').includes(search.trim().toLocaleLowerCase('sq')) && e.vendi.toLocaleLowerCase('sq').includes(location.trim().toLocaleLowerCase('sq')) && (!date || dateInvalid || e.data === date)).sort((a, b) => `${a.data}T${a.ora}`.localeCompare(`${b.data}T${b.ora}`) * (descending ? -1 : 1));
+  const dateInvalid = Boolean(date) && !isEventDate(date);
+  const visible = filterEvents(events, { search, location, date, category, descending, mine, userId: user?.id });
   const explore = () => scroll.current?.scrollTo({ y: containerY.current + resultsY.current, animated: true });
   const reset = () => { setSearch(''); setCategory(null); setDate(''); setLocation(''); setDescending(false); };
   const home = () => { setMine(false); scroll.current?.scrollTo({ y: 0, animated: true }); };
@@ -60,12 +61,12 @@ export default function Index() {
       </View></View>
       <View style={ui.container} onLayout={e => { containerY.current = e.nativeEvent.layout.y; }}>
         <FadeIn><View style={[s.hero, { padding: compact ? 26 : 46 }]}>
-          <View style={s.heroGlow} /><View style={[s.heroCopy, !compact && { width: '53%' }]}>
+          <View style={s.heroGlow} /><View style={[s.heroCopy, { width: compact ? '100%' : '53%', flexShrink: 1 }]}>
             <View style={s.cityTag}><View style={s.dot} /><Text style={s.cityText}>QYTETI YT. MOMENTET E TUA.</Text></View>
-            <Text style={[s.heroTitle, { fontSize: compact ? 43 : 62, lineHeight: compact ? 49 : 68 }]}>Dil nga rutina.{'\n'}<Text style={{ color: '#bca7ff' }}>Jeto Mitrovicën.</Text></Text>
+            <Text style={[s.heroTitle, { fontSize: compact ? 36 : 62, lineHeight: compact ? 43 : 68 }]}>Dil nga rutina.{'\n'}<Text style={{ color: '#bca7ff' }}>Jeto Mitrovicën.</Text></Text>
             <Text style={s.heroBody}>Nga ritmi i muzikës te emocionet e tribunës. Zbulo çfarë po ndodh dhe gjej planin tënd të radhës.</Text>
             <Action onPress={explore} style={{ alignSelf: 'flex-start', backgroundColor: '#fff' }}><Text style={{ color: palette.ink }}>Eksploro eventet  ↗</Text></Action>
-            <View style={s.meta}><Icon name="pin" color="#c7b6ff" size={16} /><Text style={{ color: '#c4cce5', fontSize: 12 }}>Mitrovicë, Kosovë  •  Një qytet, shumë përvoja</Text></View>
+            <View style={s.meta}><Icon name="pin" color="#c7b6ff" size={16} /><Text style={{ color: '#c4cce5', fontSize: 12, flexShrink: 1 }}>Mitrovicë, Kosovë  •  Një qytet, shumë përvoja</Text></View>
           </View>
           {!compact && <View style={s.heroVisual}><View style={s.heroPhoto}><EventArtwork event={events[0]} hero /><View style={s.glass}><Text style={s.glassLabel}>{events[0] ? 'I RADHËS NË QYTET' : 'ZBULO QYTETIN'}</Text><Text numberOfLines={2} style={s.glassTitle}>{events[0]?.titulli || 'Përvoja që ia vlejnë'}</Text>{events[0] && <Text style={s.glassDate}>{events[0].data} · {events[0].ora.slice(0, 5)}</Text>}</View></View><View style={s.floatingTag}><Icon name="calendar" color={palette.violet} /><Text style={{ color: palette.ink, fontSize: 11, fontWeight: '700' }}>Momenti yt i radhës</Text></View></View>}
         </View></FadeIn>
