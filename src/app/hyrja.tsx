@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   intro: { padding: 32, gap: 15, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: palette.navy, backgroundImage: gradients.navy },
   brand: { fontFamily, fontSize: 32, color: '#fff', fontWeight: '800', letterSpacing: -1 },
   introText: { color: '#d7cbff', fontFamily, fontSize: 16 },
-  panel: { backgroundColor: '#090B14', padding: 26, gap: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, borderWidth: 1, borderColor: palette.line },
+  panel: { backgroundColor: '#fff', padding: 26, gap: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, borderWidth: 1, borderColor: palette.line },
   fieldLabel: { color: palette.ink, fontFamily, fontSize: 13, fontWeight: '600', marginBottom: -10 },
   title: { fontFamily, fontSize: 28, fontWeight: "700", color: "#202943" },
   text: { fontFamily, fontSize: 16, color: "#202943", lineHeight: 24 },
