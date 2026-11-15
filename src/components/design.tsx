@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Image, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import type { Event, EventCategory } from '@/types/event';
+import { categoryPhotos } from '@/data/category-photos';
 
 export const palette = { ink: '#111b40', blue: '#3455eb', violet: '#7751dc', muted: '#69718b', line: '#e7e9f3', paper: '#f6f7fc' };
 export const categories: Record<EventCategory, { icon: string; ios: string; color: string; soft: string }> = {
@@ -50,13 +51,11 @@ export function EventArtwork({ event, hero = false }: { event?: Event; hero?: bo
   const url = event?.foto_url || event?.imazhi_url || event?.image_url;
   useEffect(() => setFailed(false), [url]);
   const category = categories[event?.kategoria || 'Muzikë'] || categories['Muzikë'];
-  return <View style={[ui.art, hero && { height: 330 }, { backgroundImage: `linear-gradient(135deg, ${hero ? '#172b6c' : category.color}, #252457, #9b6bcd)` }]}>
-    {url && !failed ? <Image source={{ uri: url }} onError={() => setFailed(true)} accessibilityLabel={event?.titulli} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <>
-      <View style={ui.orbit} /><View style={[ui.orbit, { width: 260, height: 260, right: -30, top: -110 }]} />
-      <View style={ui.artSymbol}><Icon name={event?.kategoria || 'Muzikë'} size={hero ? 82 : 58} color="#ffffff" /></View>
-      <Text style={ui.artLabel}>MITRO / {event?.kategoria.toLocaleUpperCase('sq') || 'EVENTS'}</Text>
-      <Text style={ui.fallbackLabel}>Ilustrim i kategorisë</Text>
-    </>}
+  const representative = !url || failed;
+  return <View style={[ui.art, hero && { height: 360 }, { backgroundColor: category.color }]}>
+    <Image source={representative ? categoryPhotos[event?.kategoria || 'Muzikë'] || categoryPhotos['Muzikë'] : { uri: url }} onError={representative ? undefined : () => setFailed(true)} accessibilityLabel={representative ? `Foto përfaqësuese: ${event?.kategoria || 'Muzikë'}` : event?.titulli} style={StyleSheet.absoluteFill} resizeMode="cover" />
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: 'linear-gradient(180deg, rgba(21,27,61,0.02) 45%, rgba(21,27,61,0.6))' }]} />
+    {representative && <Text style={ui.fallbackLabel}>Foto përfaqësuese</Text>}
   </View>;
 }
 export function Badge({ category }: { category: EventCategory }) {
@@ -77,10 +76,10 @@ export const ui = StyleSheet.create({
   action: { minHeight: 48, paddingHorizontal: 22, paddingVertical: 14, borderRadius: 12, backgroundColor: palette.blue, alignItems: 'center', justifyContent: 'center' },
   secondary: { backgroundColor: '#eef0fa' },
   actionText: { color: '#fff', fontSize: 14, fontWeight: '700' },
-  art: { height: 200, overflow: 'hidden', justifyContent: 'center', alignItems: 'center', backgroundColor: '#353270' },
+  art: { height: 224, overflow: 'hidden', justifyContent: 'center', alignItems: 'center', backgroundColor: '#353270' },
   artSymbol: { transform: [{ rotate: '-12deg' }], opacity: 0.8 },
   orbit: { position: 'absolute', borderWidth: 1, borderColor: '#ffffff30', width: 330, height: 330, borderRadius: 200, right: -110, top: -35 },
   artLabel: { position: 'absolute', bottom: 26, left: 22, color: '#ffffffdd', fontWeight: '800', fontSize: 12, letterSpacing: 3 },
-  fallbackLabel: { position: 'absolute', bottom: 10, left: 22, color: '#ffffffaa', fontSize: 9 },
+  fallbackLabel: { position: 'absolute', bottom: 12, right: 14, color: '#fff', backgroundColor: '#151b3d99', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, fontSize: 10 },
   badge: { alignSelf: 'flex-start', flexDirection: 'row', gap: 5, alignItems: 'center', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 6 },
 });
