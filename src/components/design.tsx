@@ -74,16 +74,16 @@ export function FadeIn({ children }: { children: ReactNode }) {
   }, [opacity, reduce]);
   return <Animated.View style={{ opacity }}>{children}</Animated.View>;
 }
-export function EventArtwork({ event, hero = false }: { event?: Event; hero?: boolean }) {
+export function EventArtwork({ event, hero = false, height }: { event?: Event; hero?: boolean; height?: number }) {
   const [failed, setFailed] = useState(false);
   const url = event?.foto_url || event?.imazhi_url || event?.image_url;
   useEffect(() => setFailed(false), [url]);
   const category = categories[event?.kategoria || 'Muzikë'] || categories['Muzikë'];
   const representative = !url || failed;
-  return <View style={[ui.art, hero && { height: 360 }, { backgroundColor: category.color }]}>
-    <Image source={representative ? categoryPhotos[event?.kategoria || 'Muzikë'] || categoryPhotos['Muzikë'] : { uri: url }} onError={representative ? undefined : () => setFailed(true)} accessibilityLabel={representative ? `Foto përfaqësuese: ${event?.kategoria || 'Muzikë'}` : event?.titulli} style={StyleSheet.absoluteFill} resizeMode="cover" />
+  return <View style={[ui.art, hero && { height: 360 }, height !== undefined && { height }, { backgroundColor: category.color }]}>
+    <Image source={representative ? categoryPhotos[event?.kategoria || 'Muzikë'] || categoryPhotos['Muzikë'] : { uri: url }} onError={representative ? undefined : () => setFailed(true)} accessibilityLabel={representative ? `Foto përfaqësuese: ${event?.kategoria || 'Muzikë'}` : event?.titulli} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: 'linear-gradient(180deg, rgba(21,27,61,0.02) 45%, rgba(21,27,61,0.6))' }]} />
-    {representative && <Text style={ui.fallbackLabel}>Foto përfaqësuese</Text>}
+    {representative && <Text style={[ui.fallbackLabel, hero && { top: 12, bottom: undefined }]}>Foto përfaqësuese</Text>}
   </View>;
 }
 export function Badge({ category }: { category: EventCategory }) {

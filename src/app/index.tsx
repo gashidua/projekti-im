@@ -51,7 +51,7 @@ export default function Index() {
     <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadEvents(); }} />}>
       <View style={s.navShell}><View style={s.nav}>
         <Pressable accessibilityRole="button" accessibilityLabel="MitroEvents, ballina" onPress={home} style={s.logo}><View style={s.logoMark}><Icon name="calendar" color="#fff" /></View><Text style={s.logoText}>Mitro<Text style={{ color: palette.blue }}>Events.</Text></Text></Pressable>
-        <View style={s.navLinks}>
+        <View style={[s.navLinks, compact && { width: '100%', gap: 8, justifyContent: 'space-between' }]}>
           {!compact && <Pressable accessibilityRole="button" onPress={home}><Text style={s.navText}>Ballina</Text></Pressable>}
           <Pressable accessibilityRole="button" onPress={() => { setMine(false); explore(); }}><Text style={[s.navText, !mine && { color: palette.blue }]}>Eventet</Text></Pressable>
           <Pressable accessibilityRole="button" onPress={() => { setMine(true); explore(); }}><Text style={[s.navText, mine && { color: palette.blue }]}>Eventet e mia</Text></Pressable>
@@ -60,15 +60,15 @@ export default function Index() {
         </View>
       </View></View>
       <View style={ui.container} onLayout={e => { containerY.current = e.nativeEvent.layout.y; }}>
-        <FadeIn><View style={[s.hero, { padding: compact ? 26 : 46 }]}>
+        <FadeIn><View style={[s.hero, { padding: compact ? 24 : width < 1050 ? 32 : 46, flexDirection: compact ? 'column' : 'row' }]}>
           <View style={s.heroGlow} /><View style={[s.heroCopy, { width: compact ? '100%' : '53%', flexShrink: 1 }]}>
             <View style={s.cityTag}><View style={s.dot} /><Text style={s.cityText}>QYTETI YT. MOMENTET E TUA.</Text></View>
-            <Text style={[s.heroTitle, { fontFamily, fontSize: compact ? 36 : 62, lineHeight: compact ? 43 : 68 }]}>Dil nga rutina.{'\n'}<Text style={{ color: '#bca7ff' }}>Jeto Mitrovicën.</Text></Text>
+            <Text style={[s.heroTitle, { fontFamily, fontSize: width < 360 ? 32 : compact ? 36 : width < 1050 ? 44 : 62, lineHeight: width < 360 ? 39 : compact ? 43 : width < 1050 ? 52 : 68 }]}>Dil nga rutina.{'\n'}<Text style={{ color: '#bca7ff' }}>Jeto Mitrovicën.</Text></Text>
             <Text style={s.heroBody}>Nga ritmi i muzikës te emocionet e tribunës. Zbulo çfarë po ndodh dhe gjej planin tënd të radhës.</Text>
             <Action onPress={explore} icon="arrow" style={{ alignSelf: 'flex-start', backgroundImage: gradients.warm }}>Eksploro eventet</Action>
             <View style={s.meta}><Icon name="pin" color="#c7b6ff" size={16} /><Text style={{ color: '#c4cce5', fontFamily, fontSize: 12, flexShrink: 1 }}>Mitrovicë, Kosovë  •  Një qytet, shumë përvoja</Text></View>
           </View>
-          {!compact && <View style={s.heroVisual}><View style={s.heroPhoto}><EventArtwork event={events[0]} hero /><View style={s.glass}><Text style={s.glassLabel}>{events[0] ? 'I RADHËS NË QYTET' : 'ZBULO QYTETIN'}</Text><Text numberOfLines={2} style={s.glassTitle}>{events[0]?.titulli || 'Përvoja që ia vlejnë'}</Text>{events[0] && <Text style={s.glassDate}>{events[0].data} · {events[0].ora.slice(0, 5)}</Text>}</View></View><View style={s.floatingTag}><Icon name="calendar" color={palette.violet} /><Text style={{ color: palette.ink, fontFamily, fontSize: 11, fontWeight: '700' }}>Momenti yt i radhës</Text></View></View>}
+          <View style={[s.heroVisual, compact && { flex: 0, marginLeft: 0, marginTop: 28, width: '100%' }]}><View style={[s.heroPhoto, compact && { transform: [{ rotate: '0deg' }] }]}><EventArtwork event={events[0]} hero height={compact ? 220 : 360} /><View style={s.glass}><Text style={s.glassLabel}>{events[0] ? 'I RADHËS NË QYTET' : 'ZBULO QYTETIN'}</Text><Text numberOfLines={2} style={s.glassTitle}>{events[0]?.titulli || 'Përvoja që ia vlejnë'}</Text>{events[0] && <Text style={s.glassDate}>{events[0].data} · {events[0].ora.slice(0, 5)}</Text>}</View></View>{!compact && <View style={s.floatingTag}><Icon name="calendar" color={palette.violet} /><Text style={{ color: palette.ink, fontFamily, fontSize: 11, fontWeight: '700' }}>Momenti yt i radhës</Text></View>}</View>
         </View></FadeIn>
         <View style={s.searchBar}><Icon name="search" color={palette.blue} size={23} /><TextInput accessibilityLabel="Kërko sipas emrit të eventit" placeholder="Çfarë dëshiron të përjetosh?" placeholderTextColor={palette.muted} value={search} onChangeText={setSearch} onSubmitEditing={explore} style={s.searchInput} returnKeyType="search" /><Action onPress={explore} icon="search">{compact ? 'Kërko' : 'Gjej eventin'}</Action></View>
         <View style={s.sectionHead}><View style={{ gap: 8 }}><Text style={ui.eyebrow}>NDIQ INTERESAT E TUA</Text><Text style={s.sectionTitle}>Çfarë të frymëzon?</Text></View><Text style={s.smallNote}>5 kategori për të eksploruar</Text></View>
