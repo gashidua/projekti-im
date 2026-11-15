@@ -16,4 +16,8 @@ export type Event = {
   vendi: string;
   kategoria: EventCategory;
   pershkrimi: string;
+  pronari_id?: string | null;
+  foto_url?: string | null;
+  imazhi_url?: string | null;
+  image_url?: string | null;
 };
