@@ -39,6 +39,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "22c56b9d-1c3d-40bc-874c-edf03f64ff85"
+      }
+    },
+    "owner": "suelaahmetti"
   }
 }
