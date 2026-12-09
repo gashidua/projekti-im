@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Politika e privatësisë · projekti-im</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; color: #202943; background: #f7f8fc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px 48px; }
+    main { max-width: 820px; margin: 0 auto; padding: clamp(22px, 5vw, 48px); background: #fff; border: 1px solid #e7e9f2; border-radius: 20px; }
+    h1 { margin: 0; color: #151b3d; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.15; letter-spacing: -.04em; }
+    h2 { margin: 2rem 0 .5rem; color: #202943; font-size: 1.25rem; line-height: 1.35; }
+    p, li { max-width: 72ch; }
+    a { color: #3155d9; }
+    .brand { margin: .5rem 0 1.5rem; color: #7952c7; font-weight: 700; }
+    .notice { padding: 14px 16px; border-left: 4px solid #b47a19; border-radius: 8px; background: #fff5df; }
+    .language { padding-top: 2rem; margin-top: 2.5rem; border-top: 1px solid #e7e9f2; }
+    .todo { font-weight: 700; }
+    @media (max-width: 480px) { body { padding: 12px 10px 28px; } main { border-radius: 14px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <section lang="sq" aria-labelledby="title-sq">
+      <h1 id="title-sq">Politika e privatësisë</h1>
+      <p class="brand">projekti-im · marka në aplikacion: MitroEvents.</p>
+      <p class="notice"><strong>Projekt politikë — duhet plotësuar para publikimit.</strong> Ekipi duhet të shtojë email-in zyrtar të kontaktit dhe të konfirmojë konfigurimin e shërbimeve, afatet e ruajtjes dhe mënyrën e fshirjes. Këto hollësi nuk përcaktohen nga kodi i disponueshëm.</p>
+
+      <h2>Kush jemi dhe si të na kontaktosh</h2>
+      <p>Aplikacioni projekti-im (marka MitroEvents.) ndihmon përdoruesit të zbulojnë evente në Mitrovicë. Emri juridik i ekipit/pronarit dhe email-i i kontaktit për privatësi: <span class="todo">[EKIPI: plotësoni emrin dhe email-in zyrtar]</span>.</p>
+
+      <h2>Çfarë të dhënash përdor aplikacioni</h2>
+      <ul>
+        <li><strong>Llogaria:</strong> email-i dhe fjalëkalimi që shkruan përdoruesi për regjistrim ose hyrje përpunohen nga Supabase Auth. Kodi i aplikacionit nuk i ruan në tabelën e eventeve. Aplikacioni përdor ID-në e llogarisë për të lidhur eventet e publikuara me pronarin.</li>
+        <li><strong>Eventet e publikuara:</strong> titulli, data, ora, vendi, kategoria, përshkrimi dhe ID-ja e pronarit ruhen në tabelën `eventet` në Supabase. Eventet mund të lexohen publikisht sipas politikave të SQL-së së projektit.</li>
+        <li><strong>Imazhet:</strong> aplikacioni përfshin ilustrime lokale për kategori dhe mund të shfaqë imazhe nga fushat opsionale të URL-së së eventit. Skema e tanishme SQL nuk i përcakton këto fusha dhe projekti nuk përcakton hostin e imazheve; kjo duhet kontrolluar në konfigurimin real.</li>
+        <li>Aplikacioni nuk kërkon leje për kamerë, mikrofon, lokacion, kontakte ose fotografi në konfigurimin e shqyrtuar. Nuk u gjet integrim për analiza, reklama, pagesa apo njoftime push.</li>
+      </ul>
+
+      <h2>Pse përdoren dhe me kë ndahen</h2>
+      <p>Email-i dhe fjalëkalimi përdoren për krijimin dhe verifikimin e llogarisë. Të dhënat e eventit përdoren për t’i shfaqur dhe filtruar eventet në aplikacion dhe për të identifikuar eventet e llogarisë që i publikoi. Këto të dhëna përpunohen nga Supabase Auth dhe Supabase Database, të cilat janë shërbimet e jashtme të integruara në kod.</p>
+      <p>Kërkimet dhe filtrat e listës përpunohen në aplikacion. Nëse të dhënat e një eventi përmbajnë URL imazhi, pajisja mund të kërkojë imazhin nga hosti përkatës; hostet e përdorura realisht duhen plotësuar nga ekipi.</p>
+
+      <h2>Ruajtja dhe siguria</h2>
+      <p>Të dhënat e eventeve ruhen në Supabase. Kodi aktivizon RLS në tabelën `eventet`; SQL-ja lejon lexim publik të eventeve dhe futje nga përdorues të autentifikuar me kontroll pronësie. Kjo nuk verifikon politikat e vendosura aktualisht në projektin Supabase të hostuar.</p>
+      <p>Projekti nuk dokumenton rajonin e databazës, afatin e ruajtjes, backup-et, log-et, apo konfigurimin TLS të adresës së Supabase. Ekipi duhet t’i verifikojë këto para publikimit; kjo faqe nuk premton një afat ose masë teknike të pakonfirmuar.</p>
+
+      <h2>Sa kohë ruhen të dhënat</h2>
+      <p class="todo">Afati i ruajtjes nuk është përcaktuar në projekt. Ekipi duhet të vendosë dhe të publikojë afatin për llogaritë, eventet dhe backup-et para publikimit.</p>
+
+      <h2>Kërkesa për fshirje</h2>
+      <p>Versioni i kodit i shqyrtuar nuk ka ende opsion brenda aplikacionit ose faqe publike për fshirjen e llogarisë. Para publikimit, ekipi duhet të aktivizojë këto mënyra dhe të plotësojë udhëzimet këtu. Deri atëherë, përdoruesit mund ta dërgojnë kërkesën te <span class="todo">[EKIPI: vendosni email-in për kërkesa fshirjeje]</span>; ekipi duhet të konfirmojë identitetin dhe të përcaktojë si trajtohen eventet e publikuara nga llogaria.
+      </p>
+    </section>
+
+    <section class="language" lang="en" aria-labelledby="title-en">
+      <h1 id="title-en">Privacy policy</h1>
+      <p class="brand">projekti-im · in-app brand: MitroEvents.</p>
+      <p class="notice"><strong>Draft — complete before publication.</strong> The team must add its official contact email and confirm service configuration, retention periods, and deletion procedures. These details are not established by the available code.</p>
+
+      <h2>Who we are and how to contact us</h2>
+      <p>projekti-im (branded MitroEvents. in the app) helps people discover events in Mitrovica. Legal name of the team/owner and privacy contact email: <span class="todo">[TEAM: add the official name and email]</span>.</p>
+
+      <h2>Information the app uses</h2>
+      <ul>
+        <li><strong>Account:</strong> the email address and password entered for registration or sign-in are processed by Supabase Auth. The app code does not store them in the events table. The app uses the account ID to associate submitted events with their owner.</li>
+        <li><strong>Submitted events:</strong> title, date, time, venue, category, description, and owner ID are stored in the `eventet` table in Supabase. Events may be publicly readable under the project's SQL policies.</li>
+        <li><strong>Images:</strong> the app includes local category illustrations and can display images from optional event URL fields. The current SQL schema does not define those fields, and the project does not specify image hosts; the live configuration must be checked.</li>
+        <li>The reviewed configuration does not request camera, microphone, location, contacts, or photo-library permissions. No analytics, advertising, payment, or push-notification integration was found.</li>
+      </ul>
+
+      <h2>Why we use information and who receives it</h2>
+      <p>Email and password are used to create and verify an account. Event information is used to show and filter events in the app and identify which account submitted an event. The external services integrated in the code are Supabase Auth and Supabase Database.</p>
+      <p>Search terms and list filters are processed in the app. If an event contains an image URL, the device may request that image from its host; the team must identify the hosts actually used.</p>
+
+      <h2>Storage and security</h2>
+      <p>Event data is stored in Supabase. The code enables RLS on `eventet`; its SQL allows public event reads and authenticated inserts with an ownership check. This does not verify the policies currently deployed in the hosted Supabase project.</p>
+      <p>The project does not document the database region, retention period, backups, logs, or TLS configuration of the Supabase URL. The team must verify these before publication; this policy does not promise an unconfirmed retention period or technical measure.</p>
+
+      <h2>How long information is kept</h2>
+      <p class="todo">The project does not define retention periods. The team must set and publish periods for accounts, events, and backups before publication.</p>
+
+      <h2>Deletion requests</h2>
+      <p>The reviewed code does not yet provide in-app account deletion or a public deletion-request page. The team must enable both methods and complete these instructions before publication. Until then, users may send a request to <span class="todo">[TEAM: add the account-deletion email]</span>; the team must verify the requester and decide how events submitted by that account are handled.</p>
+    </section>
+  </main>
+</body>
+</html>
