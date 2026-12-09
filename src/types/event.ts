@@ -16,6 +16,9 @@ export type Event = {
   vendi: string;
   kategoria: EventCategory;
   pershkrimi: string;
+  data_perfundimit?: string | null;
+  ora_perfundimit?: string | null;
+  status?: "Nesër" | "Po luhet tani" | null;
   pronari_id?: string | null;
   foto_url?: string | null;
   imazhi_url?: string | null;
