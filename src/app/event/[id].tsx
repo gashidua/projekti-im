@@ -22,10 +22,10 @@ export default function EventDetails() {
     setError(null);
     try {
       const { data, error: queryError } = await supabase
-        .from("eventet")
-        .select("*")
+        .rpc("eventet_aktive")
         .eq("id", id)
-        .maybeSingle();
+        .maybeSingle()
+        .overrideTypes<Event, { merge: false }>();
 
       if (queryError) {
         setError(`Gabim nga Supabase: ${queryError.message}`);
@@ -72,6 +72,7 @@ export default function EventDetails() {
         </View>
       ) : event ? (
         <FadeIn><View style={styles.art}><EventArtwork event={event} hero /></View><View style={styles.card}>
+          {event.status ? <Text style={[styles.status, event.status === "Po luhet tani" && styles.liveStatus]}>{event.status}</Text> : null}
           <Badge category={event.kategoria} />
           <Text style={styles.title}>{event.titulli}</Text>
           <View style={styles.detailRow}>
@@ -88,6 +89,10 @@ export default function EventDetails() {
             <View style={styles.detailHeading}><Icon name="clock" color={palette.violet} /><Text style={styles.label}>Ora</Text></View>
             <Text style={styles.body}>{event.ora.slice(0, 5)}</Text>
           </View>
+          {event.data_perfundimit && event.ora_perfundimit ? <View style={styles.detailRow}>
+            <View style={styles.detailHeading}><Icon name="clock" color={palette.violet} /><Text style={styles.label}>Përfundon</Text></View>
+            <Text style={styles.body}>{event.data_perfundimit} · {event.ora_perfundimit.slice(0, 5)}</Text>
+          </View> : null}
           <View style={styles.detailRow}>
             <View style={styles.detailHeading}><Icon name="pin" color={palette.violet} /><Text style={styles.label}>Vendi</Text></View>
             <Text style={styles.body}>{event.vendi}</Text>
@@ -111,6 +116,8 @@ const styles = StyleSheet.create({
   state: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 20 },
   card: { gap: 24, padding: 26, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, backgroundColor: "#fff", borderWidth: 1, borderColor: palette.line },
   category: { color: "#3155D9", fontFamily, fontSize: 14, fontWeight: "700" },
+  status: { alignSelf: "flex-start", borderRadius: 16, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: "#eef2ff", color: "#3155d9", fontFamily, fontSize: 13, fontWeight: "700" },
+  liveStatus: { backgroundColor: "#feecef", color: "#ae2747" },
   title: { color: palette.ink, fontFamily, fontSize: 32, fontWeight: "800", letterSpacing: -0.8 },
   detailRow: { gap: 5 },
   label: { color: "#737C91", fontFamily, fontSize: 13, fontWeight: "700" },
