@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Stack } from "expo-router";
 import * as Linking from "expo-linking";
 import type { User } from "@supabase/supabase-js";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Action, FadeIn, fontFamily, gradients, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 
@@ -68,6 +68,38 @@ export default function Hyrja() {
     finally { setBusy(false); }
   }
 
+  async function deleteAccount() {
+    if (!supabase || busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const { error } = await supabase.functions.invoke("delete-account", { body: {} });
+      if (error) {
+        setMessage("Llogaria nuk u fshi. Kontrollo lidhjen dhe provo përsëri.");
+        return;
+      }
+
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      setUser(null);
+      setEmail("");
+      setPassword("");
+      setMessage("Llogaria dhe eventet e publikuara nga ajo u fshinë.");
+    } catch {
+      setMessage("Llogaria nuk u fshi. Kontrollo lidhjen dhe provo përsëri.");
+    } finally { setBusy(false); }
+  }
+
+  function confirmDeleteAccount() {
+    Alert.alert(
+      "Fshi llogarinë?",
+      "Llogaria jote dhe eventet që ke publikuar do të fshihen. Ky veprim nuk mund të zhbëhet.",
+      [
+        { text: "Anulo", style: "cancel" },
+        { text: "Fshi llogarinë", style: "destructive", onPress: () => void deleteAccount() },
+      ],
+    );
+  }
+
   return (
     <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <Stack.Screen options={{ title: "Llogaria ime" }} />
@@ -81,6 +113,7 @@ export default function Hyrja() {
           <Text selectable style={styles.email}>{user.email}</Text>
           <Link href="/" style={styles.link}>Shiko eventet →</Link>
           <Action secondary disabled={busy} onPress={() => void signOut()}>{busy ? "Duke pritur…" : "Dil nga llogaria"}</Action>
+          <Action secondary disabled={busy} onPress={confirmDeleteAccount}>Fshi llogarinë</Action>
         </> : <>
           <Text style={styles.text}>Përdor email-in tënd për të hyrë ose krijuar llogari.</Text>
           <Text style={styles.fieldLabel}>Email-i</Text>
