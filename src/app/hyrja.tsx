@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, Stack } from "expo-router";
+import * as Linking from "expo-linking";
 import type { User } from "@supabase/supabase-js";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Action, FadeIn, fontFamily, gradients, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
+
+const privacyPolicyUrl = "https://gashidua.github.io/projekti-im/privatesia.html";
 
 export default function Hyrja() {
   const [email, setEmail] = useState("");
@@ -87,6 +90,7 @@ export default function Hyrja() {
           <Action icon="arrow" disabled={busy || !supabase} onPress={() => void authenticate(false)}>{busy ? "Duke pritur…" : "Hyr"}</Action>
           <Action secondary icon="user" disabled={busy || !supabase} onPress={() => void authenticate(true)}>Krijo llogari</Action>
         </>}
+        <Action secondary onPress={() => void Linking.openURL(privacyPolicyUrl)}>Politika e privatësisë</Action>
         {supabaseConfigError || message ? <Text accessibilityLiveRegion="polite" style={styles.text}>{supabaseConfigError || message}</Text> : null}
         </View>
       </ScrollView>
