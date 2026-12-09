@@ -9,6 +9,8 @@ const emptyDraft = (): EventDraft => ({
   titulli: "",
   data: "",
   ora: "",
+  data_perfundimit: "",
+  ora_perfundimit: "",
   vendi: "",
   kategoria: "Muzikë",
   pershkrimi: "",
@@ -32,15 +34,20 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
       vendi: draft.vendi.trim(),
       pershkrimi: draft.pershkrimi.trim(),
     };
+    const endDate = event.data_perfundimit ?? "";
+    const endTime = event.ora_perfundimit ?? "";
 
     if (
       !event.titulli ||
       !event.vendi ||
       !event.pershkrimi ||
       !/^\d{4}-\d{2}-\d{2}$/.test(event.data) ||
-      !/^\d{2}:\d{2}$/.test(event.ora)
+      !/^\d{2}:\d{2}$/.test(event.ora) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(endDate) ||
+      !/^\d{2}:\d{2}$/.test(endTime) ||
+      `${endDate}T${endTime}` <= `${event.data}T${event.ora}`
     ) {
-      setFormMessage("Plotëso të gjitha fushat. Datën shkruaje VVVV-MM-DD dhe orën OO:MM.");
+      setFormMessage("Plotëso të gjitha fushat. Data përdor VVVV-MM-DD, ora OO:MM dhe përfundimi duhet të jetë pas fillimit.");
       return;
     }
 
@@ -98,6 +105,24 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
               placeholderTextColor="#737C91"
               style={[styles.input, styles.halfInput]}
               value={draft.ora}
+            />
+          </View>
+          <View style={styles.formRow}>
+            <TextInput
+              accessibilityLabel="Data e përfundimit të eventit"
+              onChangeText={(value) => setDraft((current) => ({ ...current, data_perfundimit: value }))}
+              placeholder="Përfundon: VVVV-MM-DD"
+              placeholderTextColor="#737C91"
+              style={[styles.input, styles.halfInput]}
+              value={draft.data_perfundimit ?? ""}
+            />
+            <TextInput
+              accessibilityLabel="Ora e përfundimit të eventit"
+              onChangeText={(value) => setDraft((current) => ({ ...current, ora_perfundimit: value }))}
+              placeholder="Ora e përfundimit: OO:MM"
+              placeholderTextColor="#737C91"
+              style={[styles.input, styles.halfInput]}
+              value={draft.ora_perfundimit ?? ""}
             />
           </View>
           <TextInput
