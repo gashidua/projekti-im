@@ -1,0 +1,44 @@
+name: Publish privacy and deletion pages
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "docs/privatesia.html"
+      - "docs/fshirja-e-llogarise.html"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Prepare public pages
+        run: |
+          mkdir -p _site
+          cp docs/privatesia.html _site/privatesia.html
+          cp docs/fshirja-e-llogarise.html _site/fshirja-e-llogarise.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
