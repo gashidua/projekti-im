@@ -18,8 +18,12 @@ const emptyDraft = (): EventDraft => ({
   pershkrimi: "",
 });
 
-export function EventForm({ onSaved }: { onSaved: () => void }) {
-  const [draft, setDraft] = useState<EventDraft>(emptyDraft);
+export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Event }) {
+  const [draft, setDraft] = useState<EventDraft>(() => event ? {
+    titulli: event.titulli, data: event.data, ora: event.ora,
+    data_perfundimit: event.data_perfundimit ?? '', ora_perfundimit: event.ora_perfundimit ?? '',
+    vendi: event.vendi, kategoria: event.kategoria, pershkrimi: event.pershkrimi,
+  } : emptyDraft());
   const [saving, setSaving] = useState(false);
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const saveEvent = async () => {
@@ -30,14 +34,14 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
       return;
     }
 
-    const event = {
+    const payload = {
       ...draft,
       titulli: draft.titulli.trim(),
       vendi: draft.vendi.trim(),
       pershkrimi: draft.pershkrimi.trim(),
     };
-    const endDate = event.data_perfundimit ?? "";
-    const endTime = event.ora_perfundimit ?? "";
+    const endDate = payload.data_perfundimit ?? "";
+    const endTime = payload.ora_perfundimit ?? "";
     const today = new Date();
     const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     const validTime = (value: string) => {
@@ -47,14 +51,14 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
     };
 
     if (
-      !event.titulli ||
-      !event.vendi ||
-      !event.pershkrimi ||
-      !isEventDate(event.data) || event.data < todayKey ||
-      !validTime(event.ora) ||
-      !isEventDate(endDate) || endDate < event.data ||
+      !payload.titulli ||
+      !payload.vendi ||
+      !payload.pershkrimi ||
+      !isEventDate(payload.data) || payload.data < todayKey ||
+      !validTime(payload.ora) ||
+      !isEventDate(endDate) || endDate < payload.data ||
       !validTime(endTime) ||
-      `${endDate}T${endTime}` <= `${event.data}T${event.ora}`
+      `${endDate}T${endTime}` <= `${payload.data}T${payload.ora}`
     ) {
       setFormMessage("Plotëso fushat e detyrueshme. Zgjidh data të ardhshme dhe sigurohu që përfundimi të jetë pas fillimit.");
       return;
@@ -62,15 +66,20 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
 
     setSaving(true);
     try {
-      const { error: insertError } = await supabase.from("eventet").insert(event);
+      const { data: sessionData } = await supabase.auth.getSession();
+      const ownerId = sessionData.session?.user.id;
+      if (event && !ownerId) { setFormMessage('Hyr në llogari për ta ndryshuar eventin.'); return; }
+      const { error: insertError } = event
+        ? await supabase.from("eventet").update(payload).eq('id', event.id).eq('pronari_id', ownerId!)
+        : await supabase.from("eventet").insert(payload);
 
       if (insertError) {
         setFormMessage(`Nuk u ruajt eventi: ${insertError.message}`);
         return;
       }
 
-      setDraft(emptyDraft());
-      setFormMessage("Eventi u ruajt.");
+      if (!event) setDraft(emptyDraft());
+      setFormMessage(event ? "Ndryshimet u ruajtën." : "Eventi u ruajt.");
       onSaved();
     } catch (insertError) {
       setFormMessage(
@@ -86,9 +95,9 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
 
   return (
         <View style={styles.form}>
-          <Text style={styles.formTitle}>Shto event</Text>
+          <Text style={styles.formTitle}>{event ? 'Ndrysho eventin' : 'Shto event'}</Text>
           <Text style={styles.formHint}>
-            Hyr në llogari para se të shtosh një event.
+            {event ? 'Përditëso të dhënat e eventit.' : 'Hyr në llogari para se të shtosh një event.'}
           </Text>
           <TextInput
             accessibilityLabel="Titulli i eventit"
@@ -170,7 +179,7 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
             </Text>
           ) : null}
           <Action icon="plus" disabled={saving} onPress={() => void saveEvent()}>
-            {saving ? "Duke ruajtur…" : "Ruaj eventin"}
+            {saving ? "Duke ruajtur…" : event ? "Ruaj ndryshimet" : "Ruaj eventin"}
           </Action>
         </View>
 

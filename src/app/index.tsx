@@ -5,7 +5,6 @@ import type { User } from '@supabase/supabase-js';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event, type EventCategory } from '@/types/event';
 import { Action, Badge, categories, fontFamily, gradients, MotionPressable, EventArtwork, FadeIn, Icon, palette, Skeletons, ui } from '@/components/design';
-import { EventForm } from '@/components/EventForm';
 import { filterEvents, isEventDate } from '@/lib/event-filters';
 
 export default function Index() {
@@ -14,7 +13,7 @@ export default function Index() {
   const columns = width >= 1050 ? 3 : width >= 700 ? 2 : 1;
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const containerY = useRef(0);
-  const resultsY = useRef(0), formY = useRef(0);
+  const resultsY = useRef(0);
   const [events, setEvents] = useState<Event[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true), [refreshing, setRefreshing] = useState(false);
@@ -56,10 +55,10 @@ export default function Index() {
         <Pressable accessibilityRole="button" accessibilityLabel="MitroEvents, ballina" onPress={home} style={s.logo}><View style={s.logoMark}><Icon name="calendar" color="#fff" /></View><Text style={s.logoText}>Mitro<Text style={{ color: palette.blue }}>Events.</Text></Text></Pressable>
         <View style={[s.navLinks, compact && { width: '100%', gap: 8, justifyContent: 'space-between' }]}>
           {!compact && <Pressable accessibilityRole="button" onPress={home}><Text style={s.navText}>Ballina</Text></Pressable>}
-          <Pressable accessibilityRole="button" onPress={() => { setMine(false); explore(); }}><Text style={[s.navText, !mine && { color: palette.blue }]}>Eventet</Text></Pressable>
-          <Pressable accessibilityRole="button" onPress={() => { setMine(true); explore(); }}><Text style={[s.navText, mine && { color: palette.blue }]}>Eventet e mia</Text></Pressable>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/eventet' as never)}><Text style={s.navText}>Eventet</Text></Pressable>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/eventet-e-mia' as never)}><Text style={s.navText}>Eventet e mia</Text></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Njoftime: eventet e afërta" onPress={() => setNotifications(true)} style={s.iconButton}><Icon name="bell" color={palette.ink} /></Pressable>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/hyrja')} style={s.profile}><Icon name="user" color={palette.blue} /><Text style={s.profileText}>{user ? 'Profili' : compact ? 'Hyr' : 'Hyr / Regjistrohu'}</Text></Pressable>
+          <Pressable accessibilityRole="link" onPress={() => router.push('/profili' as never)} style={s.profile}><Icon name="user" color={palette.blue} /><Text style={s.profileText}>{user ? 'Profili' : compact ? 'Hyr' : 'Hyr / Regjistrohu'}</Text></Pressable>
         </View>
       </View></View>
       <View style={ui.container} onLayout={e => { containerY.current = e.nativeEvent.layout.y; }}>
@@ -77,7 +76,7 @@ export default function Index() {
         <View style={s.sectionHead}><View style={{ gap: 8 }}><Text style={ui.eyebrow}>NDIQ INTERESAT E TUA</Text><Text style={s.sectionTitle}>Çfarë të frymëzon?</Text></View><Text style={s.smallNote}>5 kategori për të eksploruar</Text></View>
         <View style={s.categoryGrid}>{eventCategories.map(name => <CategoryTile key={name} name={name} count={events.filter(e => e.kategoria === name).length} selected={category === name} onPress={() => { setCategory(category === name ? null : name); explore(); }} />)}</View>
         <View onLayout={e => { resultsY.current = e.nativeEvent.layout.y; }} style={{ gap: 22 }}>
-          <View style={s.sectionHead}><View style={{ gap: 8 }}><Text style={ui.eyebrow}>PLANI YT FILLON KËTU</Text><Text style={s.sectionTitle}>{mine ? 'Eventet e mia' : 'Në horizont'}</Text><Text style={ui.body}>{mine ? 'Eventet e ardhshme që ke publikuar.' : 'Zbulo eventet e ardhshme në Mitrovicë.'}</Text></View><Action secondary icon="plus" onPress={() => scroll.current?.scrollTo({ y: containerY.current + formY.current, animated: true })}>Shto event</Action></View>
+          <View style={s.sectionHead}><View style={{ gap: 8 }}><Text style={ui.eyebrow}>PLANI YT FILLON KËTU</Text><Text style={s.sectionTitle}>{mine ? 'Eventet e mia' : 'Në horizont'}</Text><Text style={ui.body}>{mine ? 'Eventet e ardhshme që ke publikuar.' : 'Zbulo eventet e ardhshme në Mitrovicë.'}</Text></View><Action secondary icon="plus" onPress={() => router.push('/shto-event' as never)}>Shto event</Action></View>
           <View style={s.filters}><View style={s.filterHeading}><Icon name="filter" color={palette.blue} /><Text style={{ flex: 1, color: palette.ink, fontWeight: '700' }}>Filtro eventet</Text><Pressable accessibilityRole="button" onPress={reset}><Text style={{ color: palette.blue, fontFamily, fontSize: 12 }}>Pastro filtrat</Text></Pressable></View>
             <View style={s.filterRow}>
               <View style={s.filterField}><Text style={s.label}>DATA E EVENTIT</Text><View style={s.filterInput}><Icon name="calendar" size={18} /><TextInput accessibilityLabel="Filtro datën, VVVV-MM-DD" placeholder="VVVV-MM-DD" placeholderTextColor={palette.muted} value={date} onChangeText={setDate} maxLength={10} style={s.inlineInput} /></View></View>
@@ -90,7 +89,6 @@ export default function Index() {
           <Text accessibilityLiveRegion="polite" style={s.smallNote}>{loading ? 'Duke gjetur eventet…' : `${visible.length} evente të gjetura`}</Text>
           {loading ? <Skeletons /> : error ? <View style={[ui.panel, { gap: 16 }]}><Text style={s.sectionTitle}>Nuk u lexuan eventet</Text><Text selectable style={ui.body}>{error}</Text><Action onPress={() => { setLoading(true); void loadEvents(); }}>Provo përsëri</Action></View> : mine && !user ? <View style={[ui.panel, { gap: 16 }]}><Text style={s.sectionTitle}>Hap hapësirën tënde</Text><Text style={ui.body}>Hyr në llogari për të parë eventet që ke publikuar.</Text><Action onPress={() => router.push('/hyrja')}>Hyr në llogari</Action></View> : !visible.length ? <View style={[ui.panel, { gap: 16 }]}><Icon name="calendar" size={36} color={palette.violet} /><Text style={s.sectionTitle}>Ende asnjë event këtu</Text><Text style={ui.body}>{mine ? 'Eventet që publikon do të shfaqen këtu. Eventet ekzistuese pa pronar nuk shfaqen në këtë listë.' : 'Provo një kërkim tjetër ose pastro filtrat.'}</Text><Action secondary onPress={reset}>Pastro filtrat</Action></View> : <View style={s.eventGrid}>{visible.map(event => <View key={event.id} style={{ width: columns === 3 ? '31.9%' : columns === 2 ? '48.5%' : '100%' }}><EventCard event={event} onPress={() => openEvent(event)} /></View>)}</View>}
         </View>
-        <View onLayout={e => { formY.current = e.nativeEvent.layout.y; }}><EventForm onSaved={() => void loadEvents()} /></View>
         <View style={s.footer}><Text style={s.logoText}>Mitro<Text style={{ color: palette.blue }}>Events.</Text></Text><Text style={s.smallNote}>Qyteti është më i bukur kur e përjetojmë bashkë.</Text><Text style={s.smallNote}>Mitrovicë, Kosovë</Text></View>
       </View>
     </ScrollView>
