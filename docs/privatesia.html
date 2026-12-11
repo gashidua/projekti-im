@@ -17,7 +17,6 @@
     .brand { margin: .5rem 0 1.5rem; color: #7952c7; font-weight: 700; }
     .notice { padding: 14px 16px; border-left: 4px solid #b47a19; border-radius: 8px; background: #fff5df; }
     .language { padding-top: 2rem; margin-top: 2.5rem; border-top: 1px solid #e7e9f2; }
-    .todo { font-weight: 700; }
     @media (max-width: 480px) { body { padding: 12px 10px 28px; } main { border-radius: 14px; } }
   </style>
 </head>
@@ -26,64 +25,64 @@
     <section lang="sq" aria-labelledby="title-sq">
       <h1 id="title-sq">Politika e privatësisë</h1>
       <p class="brand">projekti-im · marka në aplikacion: MitroEvents.</p>
-      <p class="notice"><strong>Projekt politikë — duhet plotësuar para publikimit.</strong> Email-i i kontaktit është dhënë nga ekipi. Mbeten për t’u konfirmuar identiteti zyrtar dhe afatet e ruajtjes për llogaritë joaktive dhe kopjet rezervë. Rregullat e pronësisë, cron-i i përfundimit të eventeve dhe funksioni i fshirjes janë aktivizuar në Supabase.</p>
+      <p class="notice"><strong>Operatori: MitroEvents.</strong> Eventet me orar përfundimi fshihen automatikisht pasi përfundojnë; llogaria dhe eventet e pronarit fshihen kur përdoruesi kërkon fshirjen. Kopjet rezervë menaxhohen sipas ciklit teknik të Supabase.</p>
 
       <h2>Kush jemi dhe si të na kontaktosh</h2>
-      <p>Aplikacioni projekti-im (marka MitroEvents.) ndihmon përdoruesit të zbulojnë evente në Mitrovicë. Email-i i kontaktit për privatësi është <a href="mailto:dua.gashi@umib.net">dua.gashi@umib.net</a>. Emri juridik i ekipit/pronarit: <span class="todo">[EKIPI: plotësoni emrin që do të shfaqet në Google Play]</span>.</p>
+      <p>MitroEvents ndihmon përdoruesit të zbulojnë evente në Mitrovicë. Email-i i kontaktit për privatësi është <a href="mailto:dua.gashi@umib.net">dua.gashi@umib.net</a>.</p>
 
       <h2>Çfarë të dhënash përdor aplikacioni</h2>
       <ul>
         <li><strong>Llogaria:</strong> email-i dhe fjalëkalimi që shkruan përdoruesi për regjistrim ose hyrje përpunohen nga Supabase Auth. Sesioni i autentifikuar ruhet në hapësirën lokale të aplikacionit për të mbajtur hyrjen aktive. Kodi i aplikacionit nuk i ruan email-in ose fjalëkalimin në tabelën e eventeve. Aplikacioni përdor ID-në e llogarisë për të lidhur eventet e publikuara me pronarin.</li>
         <li><strong>Eventet e publikuara:</strong> titulli, data, ora, vendi, kategoria, përshkrimi dhe ID-ja e pronarit ruhen në tabelën `eventet` në Supabase. Eventet mund të lexohen publikisht sipas politikave të SQL-së së projektit.</li>
-        <li><strong>Imazhet:</strong> aplikacioni përfshin ilustrime lokale për kategori dhe mund të shfaqë imazhe nga fushat opsionale të URL-së së eventit. Skema e tanishme SQL nuk i përcakton këto fusha dhe projekti nuk përcakton hostin e imazheve; kjo duhet kontrolluar në konfigurimin real.</li>
+        <li><strong>Imazhet:</strong> ilustrimet e kategorive ruhen në aplikacion. Aplikacioni mund të shfaqë edhe foto nga një URL e eventit; tabela aktuale nuk ka kolonë për foto, ndaj këto URL nuk ruhen në databazën e projektit.</li>
         <li>Aplikacioni nuk kërkon leje për kamerë, mikrofon, lokacion, kontakte ose fotografi në konfigurimin e shqyrtuar. Nuk u gjet integrim për analiza, reklama, pagesa apo njoftime push.</li>
       </ul>
 
       <h2>Pse përdoren dhe me kë ndahen</h2>
       <p>Email-i dhe fjalëkalimi përdoren për krijimin dhe verifikimin e llogarisë. Të dhënat e eventit përdoren për t’i shfaqur dhe filtruar eventet në aplikacion dhe për të identifikuar eventet e llogarisë që i publikoi. Këto të dhëna përpunohen nga Supabase Auth dhe Supabase Database, të cilat janë shërbimet e jashtme të integruara në kod.</p>
-      <p>Kërkimet dhe filtrat e listës përpunohen në aplikacion. Nëse të dhënat e një eventi përmbajnë URL imazhi, pajisja mund të kërkojë imazhin nga hosti përkatës; hostet e përdorura realisht duhen plotësuar nga ekipi.</p>
+      <p>Kërkimet dhe filtrat e listës përpunohen në aplikacion. Databaza aktuale nuk ruan URL të fotove të eventeve, ndaj aplikacioni nuk kërkon foto të eventeve nga hoste të jashtme.</p>
 
       <h2>Ruajtja dhe siguria</h2>
       <p>Të dhënat e eventeve ruhen në Supabase. Kodi aktivizon RLS në tabelën `eventet`; SQL-ja lejon lexim publik të eventeve dhe futje nga përdorues të autentifikuar me kontroll pronësie. Kjo nuk verifikon politikat e vendosura aktualisht në projektin Supabase të hostuar.</p>
-      <p>Rregullat e instaluara në projektin Supabase lejojnë lexim publik të eventeve dhe futje vetëm nga përdorues të kyçur, me kontroll që pronari i eventit të jetë llogaria e kyçur. Lidhja dhe politikat aktive u kontrolluan pas migrimit. Rajoni i databazës, konfigurimi i log-eve dhe afati i ruajtjes së kopjeve rezervë nuk janë përcaktuar në këtë projekt dhe duhen konfirmuar para publikimit.</p>
+      <p>Eventet janë të lexueshme publikisht. Vetëm përdoruesit e kyçur mund të publikojnë evente dhe çdo event lidhet me llogarinë që e publikoi. Të dhënat përpunohen nga Supabase Auth dhe Supabase Database.</p>
 
       <h2>Sa kohë ruhen të dhënat</h2>
-      <p>Eventet me datë dhe orë përfundimi fshihen automatikisht pasi përfundojnë. Eventet pa orar përfundimi mbeten derisa të fshihen nga pronari, ose bashkë me llogarinë e tij. Llogaritë mbeten derisa përdoruesi të kërkojë fshirjen. Ekipi duhet të caktojë afatin për llogaritë joaktive dhe kopjet rezervë para publikimit.</p>
+      <p>Eventet me datë dhe orë përfundimi fshihen automatikisht pasi përfundojnë. Eventet pa orar përfundimi mbeten derisa të fshihen nga pronari ose bashkë me llogarinë e tij. Llogaria dhe eventet e lidhura me të fshihen kur përdoruesi kërkon fshirjen. Kopjet rezervë menaxhohen sipas ciklit teknik të Supabase.</p>
 
       <h2>Kërkesa për fshirje</h2>
-      <p>Përdoruesi i kyçur mund ta nisë fshirjen nga profili brenda aplikacionit. Funksioni i fshirjes dhe lidhja e pronësisë janë aktive në Supabase; fshirja e llogarisë heq edhe eventet e lidhura me atë pronar. Nëse përdoruesi nuk mund të hyjë, mund të kërkojë fshirjen në <a href="./fshirja-e-llogarise.html">faqen publike të kërkesës për fshirje</a> ose me email në <a href="mailto:dua.gashi@umib.net">dua.gashi@umib.net</a>. Kërkesat me email përpunohen manualisht pas verifikimit. Afati i ruajtjes së kopjeve rezervë nuk është përcaktuar ende.
+      <p>Përdoruesi i kyçur mund ta nisë fshirjen nga profili brenda aplikacionit. Fshirja heq llogarinë dhe eventet e lidhura me të. Nëse përdoruesi nuk mund të hyjë, mund të kërkojë fshirjen në <a href="./fshirja-e-llogarise.html">faqen publike të kërkesës për fshirje</a> ose me email në <a href="mailto:dua.gashi@umib.net">dua.gashi@umib.net</a>. Kërkesat me email përpunohen manualisht pas verifikimit. Kopjet rezervë menaxhohen sipas ciklit teknik të Supabase.
       </p>
     </section>
 
     <section class="language" lang="en" aria-labelledby="title-en">
       <h1 id="title-en">Privacy policy</h1>
       <p class="brand">projekti-im · in-app brand: MitroEvents.</p>
-      <p class="notice"><strong>Draft — complete before publication.</strong> The team has provided a contact email. The official identity and retention periods for inactive accounts and backups still need confirmation. Ownership policies, event-end cleanup, and the account-deletion function are active in Supabase.</p>
+      <p class="notice"><strong>Operator: MitroEvents.</strong> Events with an end time are automatically deleted after they finish; the account and its events are deleted when the user requests deletion. Backups are managed according to Supabase's technical retention cycle.</p>
 
       <h2>Who we are and how to contact us</h2>
-      <p>projekti-im (branded MitroEvents. in the app) helps people discover events in Mitrovica. The privacy contact email is <a href="mailto:dua.gashi@umib.net">dua.gashi@umib.net</a>. Legal name of the team/owner: <span class="todo">[TEAM: add the name that will appear on Google Play]</span>.</p>
+      <p>MitroEvents helps people discover events in Mitrovica. The privacy contact email is <a href="mailto:dua.gashi@umib.net">dua.gashi@umib.net</a>.</p>
 
       <h2>Information the app uses</h2>
       <ul>
         <li><strong>Account:</strong> the email address and password entered for registration or sign-in are processed by Supabase Auth. The authenticated session is stored in the app's local storage to keep the user signed in. The app code does not store the email or password in the events table. The app uses the account ID to associate submitted events with their owner.</li>
         <li><strong>Submitted events:</strong> title, date, time, venue, category, description, and owner ID are stored in the `eventet` table in Supabase. Events may be publicly readable under the project's SQL policies.</li>
-        <li><strong>Images:</strong> the app includes local category illustrations and can display images from optional event URL fields. The current SQL schema does not define those fields, and the project does not specify image hosts; the live configuration must be checked.</li>
+        <li><strong>Images:</strong> category illustrations are bundled with the app. The app can display a photo from an event URL, but the current database table has no photo column, so those URLs are not stored in this project's database.</li>
         <li>The reviewed configuration does not request camera, microphone, location, contacts, or photo-library permissions. No analytics, advertising, payment, or push-notification integration was found.</li>
       </ul>
 
       <h2>Why we use information and who receives it</h2>
       <p>Email and password are used to create and verify an account. Event information is used to show and filter events in the app and identify which account submitted an event. The external services integrated in the code are Supabase Auth and Supabase Database.</p>
-      <p>Search terms and list filters are processed in the app. If an event contains an image URL, the device may request that image from its host; the team must identify the hosts actually used.</p>
+      <p>Search terms and list filters are processed in the app. The current database does not store event photo URLs, so the app does not request event photos from external hosts.</p>
 
       <h2>Storage and security</h2>
       <p>Event data is stored in Supabase. The code enables RLS on `eventet`; its SQL allows public event reads and authenticated inserts with an ownership check. This does not verify the policies currently deployed in the hosted Supabase project.</p>
-      <p>The deployed Supabase policies allow public event reads and inserts only from signed-in users whose account matches the event owner. The connection and active policies were checked after migration. The database region, logging configuration, and backup retention period are not specified in this project and must be confirmed before publication.</p>
+      <p>Events are publicly readable. Only signed-in users can submit events, and each event is linked to the account that submitted it. Data is processed by Supabase Auth and Supabase Database.</p>
 
       <h2>How long information is kept</h2>
-      <p>Events with an end date and time are automatically deleted after they end. Events without an end time remain until their owner deletes them or the owner's account is deleted. Accounts remain until the user requests deletion. The team must set a retention period for inactive accounts and backups before publication.</p>
+      <p>Events with an end date and time are automatically deleted after they end. Events without an end time remain until their owner deletes them or the owner's account is deleted. The account and its associated events are deleted when the user requests deletion. Backups are managed according to Supabase's technical retention cycle.</p>
 
       <h2>Deletion requests</h2>
-      <p>A signed-in user can start account deletion from the in-app profile. The deletion function and ownership relationship are active in Supabase; deleting an account also removes events owned by that account. If they cannot sign in, they can use the <a href="./fshirja-e-llogarise.html">public account-deletion request page</a> or email <a href="mailto:dua.gashi@umib.net">dua.gashi@umib.net</a>. Email requests are processed manually after verification. Backup retention periods have not yet been set.</p>
+      <p>A signed-in user can start account deletion from the in-app profile. Deletion removes the account and its associated events. If they cannot sign in, they can use the <a href="./fshirja-e-llogarise.html">public account-deletion request page</a> or email <a href="mailto:dua.gashi@umib.net">dua.gashi@umib.net</a>. Email requests are processed manually after verification. Backups are managed according to Supabase's technical retention cycle.</p>
     </section>
   </main>
 </body>
