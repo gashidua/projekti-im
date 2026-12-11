@@ -3,6 +3,8 @@ import { Action, fontFamily } from '@/components/design';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event } from '@/types/event';
+import { DatePickerField, TimePickerField } from '@/components/DateTimeFields';
+import { isEventDate } from '@/lib/event-filters';
 type EventDraft = Omit<Event, "id">;
 
 const emptyDraft = (): EventDraft => ({
@@ -36,18 +38,25 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
     };
     const endDate = event.data_perfundimit ?? "";
     const endTime = event.ora_perfundimit ?? "";
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const validTime = (value: string) => {
+      if (!/^\d{2}:\d{2}$/.test(value)) return false;
+      const [hour, minute] = value.split(":").map(Number);
+      return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
+    };
 
     if (
       !event.titulli ||
       !event.vendi ||
       !event.pershkrimi ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(event.data) ||
-      !/^\d{2}:\d{2}$/.test(event.ora) ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(endDate) ||
-      !/^\d{2}:\d{2}$/.test(endTime) ||
+      !isEventDate(event.data) || event.data < todayKey ||
+      !validTime(event.ora) ||
+      !isEventDate(endDate) || endDate < event.data ||
+      !validTime(endTime) ||
       `${endDate}T${endTime}` <= `${event.data}T${event.ora}`
     ) {
-      setFormMessage("Plotëso të gjitha fushat. Data përdor VVVV-MM-DD, ora OO:MM dhe përfundimi duhet të jetë pas fillimit.");
+      setFormMessage("Plotëso fushat e detyrueshme. Zgjidh data të ardhshme dhe sigurohu që përfundimi të jetë pas fillimit.");
       return;
     }
 
@@ -90,39 +99,28 @@ export function EventForm({ onSaved }: { onSaved: () => void }) {
             value={draft.titulli}
           />
           <View style={styles.formRow}>
-            <TextInput
-              accessibilityLabel="Data e eventit"
-              onChangeText={(value) => setDraft((current) => ({ ...current, data: value }))}
-              placeholder="Data: VVVV-MM-DD"
-              placeholderTextColor="#737C91"
-              style={[styles.input, styles.halfInput]}
+            <DatePickerField
+              label="Data e eventit"
               value={draft.data}
+              onChange={(value) => setDraft((current) => ({ ...current, data: value, data_perfundimit: current.data_perfundimit && current.data_perfundimit < value ? value : current.data_perfundimit }))}
             />
-            <TextInput
-              accessibilityLabel="Ora e eventit"
-              onChangeText={(value) => setDraft((current) => ({ ...current, ora: value }))}
-              placeholder="Ora: OO:MM"
-              placeholderTextColor="#737C91"
-              style={[styles.input, styles.halfInput]}
+            <TimePickerField
+              label="Ora e eventit"
               value={draft.ora}
+              onChange={(value) => setDraft((current) => ({ ...current, ora: value }))}
             />
           </View>
           <View style={styles.formRow}>
-            <TextInput
-              accessibilityLabel="Data e përfundimit të eventit"
-              onChangeText={(value) => setDraft((current) => ({ ...current, data_perfundimit: value }))}
-              placeholder="Përfundon: VVVV-MM-DD"
-              placeholderTextColor="#737C91"
-              style={[styles.input, styles.halfInput]}
+            <DatePickerField
+              label="Data e përfundimit"
               value={draft.data_perfundimit ?? ""}
+              minimumDate={draft.data || undefined}
+              onChange={(value) => setDraft((current) => ({ ...current, data_perfundimit: value }))}
             />
-            <TextInput
-              accessibilityLabel="Ora e përfundimit të eventit"
-              onChangeText={(value) => setDraft((current) => ({ ...current, ora_perfundimit: value }))}
-              placeholder="Ora e përfundimit: OO:MM"
-              placeholderTextColor="#737C91"
-              style={[styles.input, styles.halfInput]}
+            <TimePickerField
+              label="Ora e përfundimit"
               value={draft.ora_perfundimit ?? ""}
+              onChange={(value) => setDraft((current) => ({ ...current, ora_perfundimit: value }))}
             />
           </View>
           <TextInput
