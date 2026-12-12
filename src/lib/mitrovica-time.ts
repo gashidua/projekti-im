@@ -74,7 +74,11 @@ export function activeEventsInMitrovicaTime(events: Event[], now = Date.now()): 
 }
 
 export function isPristinaTimezoneError(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error ?? '');
+  const message = error instanceof Error
+    ? error.message
+    : typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string'
+      ? error.message
+      : String(error ?? '');
   return /Europe\/Pristina/i.test(message) && /(time\s*zone|timezone).*(not recognized|does not exist|unknown)/i.test(message);
 }
 
