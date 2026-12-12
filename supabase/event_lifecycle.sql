@@ -52,7 +52,7 @@ begin
        where data_perfundimit is not null
          and ora_perfundimit is not null
          and (data_perfundimit + ora_perfundimit)
-               at time zone 'Europe/Pristina' <= now();
+               at time zone 'Europe/Belgrade' <= now();
     $command$
   );
 end;
