@@ -59,7 +59,7 @@ export default function EventDetails() {
       </Pressable>
       {loading ? (
         <View style={styles.state}>
-          <ActivityIndicator size="large" color="#3155D9" />
+          <ActivityIndicator size="large" color="#8FA653" />
           <Text style={styles.body}>Duke ngarkuar detajet…</Text>
         </View>
       ) : error ? (
@@ -112,16 +112,16 @@ const styles = StyleSheet.create({
   art: { borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' },
   detailHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   back: { alignSelf: "flex-start", paddingVertical: 8 },
-  backText: { color: "#9EA9FF", fontFamily, fontSize: 15, fontWeight: "700" },
+  backText: { color: "#8FA653", fontFamily, fontSize: 15, fontWeight: "700" },
   state: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 20 },
-  card: { gap: 24, padding: 26, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, backgroundColor: "#141A35", borderWidth: 1, borderColor: "#30375b", boxShadow: "0 10px 30px rgba(2,5,18,0.28)" },
-  category: { color: "#a994ff", fontFamily, fontSize: 14, fontWeight: "700" },
-  status: { alignSelf: "flex-start", borderRadius: 16, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: "#25284c", color: "#c2c7ff", fontFamily, fontSize: 13, fontWeight: "700" },
-  liveStatus: { backgroundColor: "#48253d", color: "#ffb5d1" },
+  card: { gap: 24, padding: 26, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, backgroundColor: "#191F16", borderWidth: 1, borderColor: "#343D2C", boxShadow: "0 10px 30px rgba(9,11,9,0.36)" },
+  category: { color: "#B3A66A", fontFamily, fontSize: 14, fontWeight: "700" },
+  status: { alignSelf: "flex-start", borderRadius: 16, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: "#252D1D", color: "#8FA653", fontFamily, fontSize: 13, fontWeight: "700" },
+  liveStatus: { backgroundColor: "#2B2A1F", color: "#B3A66A" },
   title: { color: palette.ink, fontFamily, fontSize: 32, fontWeight: "800", letterSpacing: -0.8 },
   detailRow: { gap: 5 },
-  label: { color: "#A7AEC9", fontFamily, fontSize: 13, fontWeight: "700" },
-  body: { color: "#D4D7EA", fontFamily, fontSize: 16, lineHeight: 24 },
-  retry: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: 10, backgroundColor: "#7183FF" },
-  retryText: { color: "#fff", fontFamily, fontSize: 14, fontWeight: "700" },
+  label: { color: "#A6AA9D", fontFamily, fontSize: 13, fontWeight: "700" },
+  body: { color: "#F5F5F0", fontFamily, fontSize: 16, lineHeight: 24 },
+  retry: { paddingHorizontal: 18, paddingVertical: 11, borderRadius: 10, backgroundColor: "#687D36" },
+  retryText: { color: "#F5F5F0", fontFamily, fontSize: 14, fontWeight: "700" },
 });
