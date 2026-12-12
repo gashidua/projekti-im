@@ -15,6 +15,7 @@ export const categories: Record<EventCategory, { icon: string; ios: string; colo
   'Sport': { icon: 'sports_basketball', ios: 'basketball', color: '#188475', soft: '#e4f6ef' },
 };
 const icons: Record<string, { ios: string; web: string; android: string }> = {
+  home: { ios: 'house', web: 'home', android: 'home' },
   search: { ios: 'magnifyingglass', web: 'search', android: 'search' },
   pin: { ios: 'mappin.and.ellipse', web: 'location_on', android: 'location_on' },
   calendar: { ios: 'calendar', web: 'calendar_month', android: 'calendar_month' },
