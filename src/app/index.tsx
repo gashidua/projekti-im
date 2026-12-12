@@ -29,7 +29,7 @@ export default function Index() {
     try {
       setEvents(await loadActiveEvents(supabase));
     } catch (loadError) {
-      setError(loadError instanceof Error ? `Nuk u lexuan eventet: ${loadError.message}` : 'Lidhja dështoi. Kontrollo internetin dhe provo përsëri.');
+      setError(loadError instanceof Error ? loadError.message : 'Lidhja dështoi. Kontrollo internetin dhe provo përsëri.');
       setEvents([]);
     }
     finally { setLoading(false); setRefreshing(false); }
