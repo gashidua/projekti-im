@@ -104,7 +104,7 @@ export default function Hyrja() {
     <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <Stack.Screen options={{ title: "Llogaria ime" }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <FadeIn><View style={styles.intro}><Icon name="calendar" color="#cab4ff" size={40} /><Text style={styles.brand}>MitroEvents.</Text><Text style={styles.introText}>Qyteti yt. Përvojat e tua.</Text></View></FadeIn>
+        <FadeIn><View style={styles.intro}><Icon name="calendar" color="#B3A66A" size={40} /><Text style={styles.brand}>MitroEvents.</Text><Text style={styles.introText}>Qyteti yt. Përvojat e tua.</Text></View></FadeIn>
         <View style={styles.panel}>
         <Text style={ui.eyebrow}>HAPËSIRA JOTE NË MITROVICË</Text>
         <Text style={styles.title}>{user ? "Mirë se erdhe!" : "Hyr në llogari"}</Text>
@@ -134,13 +134,13 @@ export default function Hyrja() {
 const styles = StyleSheet.create({
   content: { flexGrow: 1, padding: 22, paddingBottom: 48, width: '100%', maxWidth: 600, alignSelf: 'center' },
   intro: { padding: 32, gap: 15, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: palette.navy, backgroundImage: gradients.navy },
-  brand: { fontFamily, fontSize: 32, color: '#fff', fontWeight: '800', letterSpacing: -1 },
-  introText: { color: '#d7cbff', fontFamily, fontSize: 16 },
-  panel: { backgroundColor: '#141A35', padding: 26, gap: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, borderWidth: 1, borderColor: '#30375b', boxShadow: '0 10px 30px rgba(2,5,18,0.28)' },
+  brand: { fontFamily, fontSize: 32, color: '#F5F5F0', fontWeight: '800', letterSpacing: -1 },
+  introText: { color: '#A6AA9D', fontFamily, fontSize: 16 },
+  panel: { backgroundColor: '#191F16', padding: 26, gap: 18, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, borderWidth: 1, borderColor: '#343D2C', boxShadow: '0 10px 30px rgba(9,11,9,0.36)' },
   fieldLabel: { color: palette.ink, fontFamily, fontSize: 13, fontWeight: '600', marginBottom: -10 },
-  title: { fontFamily, fontSize: 28, fontWeight: "700", color: "#F4F3FF" },
-  text: { fontFamily, fontSize: 16, color: "#D4D7EA", lineHeight: 24 },
-  email: { fontFamily, fontSize: 20, fontWeight: "600", color: "#F4F3FF" },
+  title: { fontFamily, fontSize: 28, fontWeight: "700", color: "#F5F5F0" },
+  text: { fontFamily, fontSize: 16, color: "#A6AA9D", lineHeight: 24 },
+  email: { fontFamily, fontSize: 20, fontWeight: "600", color: "#F5F5F0" },
   input: { ...ui.input },
-  link: { color: "#9EA9FF", fontFamily, fontSize: 17, paddingVertical: 12 },
+  link: { color: "#8FA653", fontFamily, fontSize: 17, paddingVertical: 12 },
 });
