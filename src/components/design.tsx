@@ -4,8 +4,8 @@ import { SymbolView } from 'expo-symbols';
 import type { Event, EventCategory } from '@/types/event';
 import { categoryPhotos } from '@/data/category-photos';
 
-export const palette = { navy: '#151B3D', ink: '#202943', blue: '#3155D9', violet: '#7952C7', pink: '#D96B9B', lavender: '#F0EDFA', muted: '#737C91', line: '#E7E9F2', paper: '#F7F8FC', white: '#FFFFFF' };
-export const gradients = { primary: 'linear-gradient(115deg, #3155D9, #7952C7)', warm: 'linear-gradient(115deg, #D96B9B, #7952C7)', navy: 'linear-gradient(120deg, #151B3D, #3155D9)' };
+export const palette = { navy: '#090D20', ink: '#F4F3FF', blue: '#7183FF', violet: '#A277FF', pink: '#D96B9B', lavender: '#211B3A', muted: '#A7AEC9', line: '#2A3151', paper: '#090D20', white: '#141A35' };
+export const gradients = { primary: 'linear-gradient(115deg, #536BFF, #9B63F5)', warm: 'linear-gradient(115deg, #A277FF, #D96B9B)', navy: 'linear-gradient(120deg, #090D20, #22264E)' };
 export const fontFamily = Platform.select({ ios: 'System', android: 'sans-serif', default: '"Segoe UI", system-ui, -apple-system, sans-serif' });
 export const categories: Record<EventCategory, { icon: string; ios: string; color: string; soft: string }> = {
   'Muzikë': { icon: 'music_note', ios: 'music.note', color: '#7952C7', soft: '#F0EDFA' },
@@ -108,13 +108,13 @@ export function Skeletons() {
 export const ui = StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.paper },
   container: { width: '100%', maxWidth: 1200, alignSelf: 'center', paddingHorizontal: 22, paddingBottom: 44, gap: 28 },
-  panel: { backgroundColor: '#fff', padding: 24, borderRadius: 22, borderWidth: 1, borderColor: palette.line, boxShadow: '0 8px 32px rgba(24,35,77,0.04)' },
+  panel: { backgroundColor: '#141A35', padding: 24, borderRadius: 22, borderWidth: 1, borderColor: '#30375b', boxShadow: '0 12px 34px rgba(2,5,18,0.28)' },
   title: { fontFamily, color: palette.ink, fontSize: 30, fontWeight: '700', letterSpacing: -0.9 },
   body: { fontFamily, color: palette.muted, fontSize: 15, lineHeight: 25 },
   eyebrow: { color: palette.violet, fontSize: 11, letterSpacing: 2, fontWeight: '800' },
-  input: { fontFamily, minHeight: 52, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, borderWidth: 1, borderColor: palette.line, color: palette.ink, backgroundColor: '#FAFAFD', fontSize: 15 },
-  action: { minHeight: 50, paddingHorizontal: 22, paddingVertical: 14, borderRadius: 14, backgroundColor: palette.blue, backgroundImage: gradients.primary, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', boxShadow: '0 5px 14px rgba(49,85,217,0.16)' },
-  secondary: { backgroundColor: palette.lavender, backgroundImage: 'none', boxShadow: 'none' },
+  input: { fontFamily, minHeight: 52, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, borderWidth: 1, borderColor: '#343b61', color: palette.ink, backgroundColor: '#10162e', fontSize: 15 },
+  action: { minHeight: 50, paddingHorizontal: 22, paddingVertical: 14, borderRadius: 14, backgroundColor: palette.blue, backgroundImage: gradients.primary, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', boxShadow: '0 7px 20px rgba(113,131,255,0.22)' },
+  secondary: { backgroundColor: '#292044', backgroundImage: 'none', borderWidth: 1, borderColor: '#493a70', boxShadow: 'none' },
   actionText: { fontFamily, color: '#fff', fontSize: 14, fontWeight: '600', flexShrink: 1 },
   art: { height: 224, overflow: 'hidden', justifyContent: 'center', alignItems: 'center', backgroundColor: '#353270' },
   fallbackLabel: { position: 'absolute', bottom: 12, right: 14, color: '#fff', backgroundColor: '#151b3d99', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, fontSize: 10 },
