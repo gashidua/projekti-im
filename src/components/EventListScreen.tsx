@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Badge, EventArtwork, fontFamily, palette, ui } from '@/components/design';
 import { eventCategories, type Event, type EventCategory } from '@/types/event';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
+import { loadActiveEvents } from '@/lib/mitrovica-time';
 
 export function EventListScreen({ mine = false }: { mine?: boolean }) {
   const [events, setEvents] = useState<Event[]>([]), [search, setSearch] = useState(''), [category, setCategory] = useState<EventCategory | null>(null);
@@ -17,12 +18,13 @@ export function EventListScreen({ mine = false }: { mine?: boolean }) {
       const { data: auth } = await supabase.auth.getUser();
       setUserId(auth.user?.id ?? null);
       if (mine && !auth.user) { setEvents([]); setLoading(false); return; }
-      const query = mine
-        ? supabase.from('eventet').select('*').eq('pronari_id', auth.user!.id).order('data', { ascending: true })
-        : supabase.rpc('eventet_aktive').order('data', { ascending: true });
-      const { data, error: queryError } = await query;
-      if (queryError) throw queryError;
-      setEvents((data ?? []) as Event[]);
+      if (mine) {
+        const { data, error: queryError } = await supabase.from('eventet').select('*').eq('pronari_id', auth.user!.id).order('data', { ascending: true });
+        if (queryError) throw queryError;
+        setEvents((data ?? []) as Event[]);
+      } else {
+        setEvents(await loadActiveEvents(supabase));
+      }
     } catch (e) { setError(e instanceof Error ? e.message : 'Nuk u lexuan eventet.'); }
     finally { setLoading(false); }
   }, [mine]);

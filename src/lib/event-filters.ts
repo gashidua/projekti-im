@@ -1,4 +1,5 @@
 import type { Event, EventCategory } from '../types/event';
+import { localDateTimeToInstant } from './mitrovica-time';
 
 export function isEventDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -12,7 +13,7 @@ const normalize = (value: string) => value.trim().toLocaleLowerCase('sq');
 export function filterEvents(events: Event[], filters: Filters) {
   const now = Date.now();
   return events.filter(event => {
-    const startsAt = new Date(`${event.data}T${event.ora.slice(0, 5)}:00`).getTime();
+    const startsAt = localDateTimeToInstant(event.data, event.ora);
     return (
     (!filters.mine || Boolean(filters.userId && event.pronari_id === filters.userId)) &&
     (!filters.category || event.kategoria === filters.category) &&

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Badge, EventArtwork, FadeIn, fontFamily, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
+import { loadActiveEventById } from "@/lib/mitrovica-time";
 import type { Event } from "@/types/event";
 
 export default function EventDetails() {
@@ -21,16 +22,8 @@ export default function EventDetails() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: queryError } = await supabase
-        .rpc("eventet_aktive")
-        .eq("id", id)
-        .maybeSingle()
-        .overrideTypes<Event, { merge: false }>();
-
-      if (queryError) {
-        setError(`Gabim nga Supabase: ${queryError.message}`);
-        setEvent(null);
-      } else if (!data) {
+      const data = await loadActiveEventById(supabase, Number(id));
+      if (!data) {
         setError("Ky event nuk u gjet.");
         setEvent(null);
       } else {

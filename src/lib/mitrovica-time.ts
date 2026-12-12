@@ -33,7 +33,7 @@ function localDate(instant: Date) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function localDateTimeToInstant(date: string, time: string) {
+export function localDateTimeToInstant(date: string, time: string) {
   const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   const timeMatch = /^(\d{2}):(\d{2})/.exec(time);
   if (!dateMatch || !timeMatch) return Number.NaN;
