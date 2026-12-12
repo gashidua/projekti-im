@@ -13,8 +13,22 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 2. Start the app
 
    ```bash
-   npx expo start
+   npm start
    ```
+
+   `npm start` opens Expo Go through an ngrok tunnel so phones can reach the development
+   server even when Wi-Fi isolation or the Windows firewall blocks a LAN connection.
+   Keep the terminal running; use the sharing QR below for colleagues.
+   both the computer and phone need internet access. Tunnel connections can be
+   slower than LAN and depend on ngrok being available. The tunnel URL is public;
+   use `npm run start:lan` when you only need access from your private network.
+
+   The provider is explicit (`--tunnel ngrok`) because SDK 58 otherwise defaults
+   to an Expo tunnel, which has separate account/project access requirements.
+
+   The tunnel requires `@expo/ngrok@^4.1.0`. If Expo prompts to install it, approve
+   only if you want to install that development tool. If it is already installed
+   locally or globally, Expo uses the existing installation.
 
 In the output, you'll find options to open the app in a
 
@@ -22,6 +36,54 @@ In the output, you'll find options to open the app in a
 - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+
+### Share with colleagues: show instructions before opening Expo Go
+
+With `npm start` still running, open a second terminal in this project and run:
+
+```bash
+npm run share
+```
+
+If Expo uses a different port (for example 8082), run `npm run share -- 8082`
+(`npm.cmd run share -- 8082` in PowerShell).
+Share this command's QR or link. Colleagues scan it with the phone's **Camera**
+and open it in their **browser**, then tap **Hap në Expo Go**.
+It shows Albanian SDK/OS/account instructions immediately, limits the connection
+check to eight seconds, and shows troubleshooting after 15 seconds or on return
+from Expo Go. It does not download the React Native bundle to display this page.
+
+The normal Expo terminal QR opens Expo Go directly and bypasses these instructions.
+An app cannot replace Expo Go's own loading/error screen before its JavaScript
+has started. The launch page cannot detect the installed Expo Go version or prove
+that the app opened; it provides actionable guidance rather than guessing a cause.
+
+### If the QR code does not open the app
+
+- Use Expo Go compatible with **SDK 58**. Older Expo Go versions cannot run this
+  project; this SDK supports **iOS 16.4+** and **Android 7+**.
+- On a physical iPhone, sign in to Expo CLI (`npx expo login`) and Expo Go with the
+  **same Expo account**, as required by Expo Go. Scan with the iPhone Camera and
+  open the link in Expo Go. On Android, scan from inside Expo Go.
+- Use a supported Node.js version on the computer: **22.13+ in the 22.x line** or
+  **24.3+ in the 24.x line**. Node 23 is outside the supported versions of the
+  installed Expo and React Native packages.
+- To discard a stale Metro cache, stop the server with `Ctrl+C`, run
+  `npm run start:clear`, and scan the new QR code instead of reopening an old link.
+- If the tunnel service cannot connect, run `npm run start:lan` with both devices
+  on the same private Wi-Fi. Allow Node.js through the Windows firewall on that
+  network and allow Expo Go local-network access in iOS Settings. Guest/public
+  Wi-Fi can block devices from reaching each other.
+- `npm run android` opens a connected Android device or emulator;
+  `npm run ios` opens an iOS simulator and requires macOS/Xcode. For a physical
+  iPhone from Windows, use `npm start` and scan the QR code.
+- Expo Go loads this project from the development server, so the computer and
+  terminal must stay running. Opening the app independently requires a standalone
+  build; a QR code does not provide that installation.
+
+See the [Expo connection guide](https://docs.expo.dev/get-started/start-developing/),
+[tunnel documentation](https://docs.expo.dev/more/expo-cli/#tunneling), and
+[SDK 58 device requirements](https://docs.expo.dev/versions/v58.0.0/#support-for-android-and-ios-versions).
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 

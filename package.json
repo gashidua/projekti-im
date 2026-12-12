@@ -32,13 +32,18 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
+    "start": "expo start --go --tunnel ngrok",
+    "start:lan": "expo start --go --lan",
+    "start:clear": "expo start --go --tunnel ngrok --clear",
+    "share": "node scripts/share.cjs",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "npm run start -- --android",
+    "ios": "npm run start -- --ios",
     "web": "expo start --web",
     "lint": "expo lint"
   },

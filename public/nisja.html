@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Hap Eventet e Mitrovicës</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; background: #f1f5f9; color: #0f172a; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 520px; margin: auto; padding: 24px; background: white; border: 1px solid #cbd5e1; border-radius: 18px; }
+    h1 { font-size: 28px; line-height: 1.2; margin-top: 0; }
+    h2 { font-size: 19px; }
+    li { margin-bottom: 10px; }
+    ol { padding-left: 24px; }
+    a { color: #1d4ed8; }
+    button, select { width: 100%; min-height: 48px; padding: 12px; border-radius: 10px; font: inherit; }
+    select { margin: 6px 0 12px; border: 1px solid #94a3b8; background: white; color: #0f172a; }
+    button { border: 0; background: #1d4ed8; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { background: #64748b; cursor: default; }
+    #status { padding: 14px; background: #eff6ff; border-radius: 10px; }
+    #status[data-error="true"] { background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; }
+    small { display: block; margin-top: 18px; color: #475569; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Eventet e Mitrovicës</h1>
+    <p>Para hapjes: ky aplikacion kërkon <strong>Expo Go që mbështet SDK 58</strong>, në <strong>iOS 16.4+</strong> ose <strong>Android 7+</strong>.</p>
+    <label for="platform">Telefoni yt</label>
+    <select id="platform"><option value="android">Android</option><option value="ios">iPhone / iPad</option></select>
+    <button id="open-app" type="button">Hap në Expo Go</button>
+    <p id="status" role="status" aria-live="polite">Nëse Expo Go ngec duke ngarkuar, kthehu te kjo faqe dhe ndiq hapat më poshtë.</p>
+    <h2>Nuk po hapet aplikacioni?</h2>
+    <ol>
+      <li><a href="https://expo.dev/go" target="_blank" rel="noopener noreferrer">Instalo Expo Go me mbështetje për SDK 58</a>. Një version që mbështet vetëm SDK tjetër nuk e hap këtë projekt.</li>
+      <li>Në iPhone, Expo Go dhe Expo CLI duhet të jenë në të njëjtën llogari Expo. Për ndihmë, kontakto personin që e ka nisur projektin.</li>
+      <li>Kontrollo internetin. Personi që e ka nisur projektin duhet ta mbajë serverin hapur.</li>
+      <li>Kërko QR-në e re nëse serveri është rinisur. Një lidhje e vjetër mund të ketë skaduar.</li>
+    </ol>
+    <small>Kjo faqe nuk mund ta lexojë versionin e instaluar të Expo Go ose të konfirmojë hapjen brenda tij. Nëse telefoni nuk i plotëson kërkesat, kontakto zhvilluesin për një mënyrë tjetër testimi.</small>
+    <noscript><p>Aktivizo JavaScript në shfletues për ta hapur aplikacionin. Udhëzimet më sipër vlejnë edhe pa JavaScript.</p></noscript>
+  </main>
+  <script>
+    const button = document.getElementById("open-app");
+    const status = document.getElementById("status");
+    const platform = document.getElementById("platform");
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    platform.value = isIOS ? "ios" : "android";
+    let attempted = false;
+    let fallbackTimer;
+
+    function showError(message) {
+      status.dataset.error = "true";
+      status.setAttribute("role", "alert");
+      status.textContent = message;
+    }
+
+    const ios = ua.match(/(?:CPU OS|iPhone OS) (\d+)_(\d+)/);
+    const android = ua.match(/Android (\d+)/);
+    if ((ios && (Number(ios[1]) < 16 || (Number(ios[1]) === 16 && Number(ios[2]) < 4))) || (android && Number(android[1]) < 7)) {
+      button.disabled = true;
+      showError("Telefoni nuk e plotëson versionin minimal: duhet iOS 16.4+ ose Android 7+. Përditëso sistemin nëse është e mundur ose kontakto zhvilluesin për një mënyrë tjetër testimi.");
+    }
+
+    function showGuidance() {
+      showError("Nëse aplikacioni nuk u hap, mos prit te ekrani i ngarkimit. Kontrollo që Expo Go mbështet SDK 58, ndiq hapat më poshtë dhe provo përsëri.");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (attempted && document.visibilityState === "visible") {
+        clearTimeout(fallbackTimer);
+        showGuidance();
+      }
+    });
+
+    button.addEventListener("click", async () => {
+      clearTimeout(fallbackTimer);
+      attempted = false;
+      button.disabled = true;
+      status.dataset.error = "false";
+      status.setAttribute("role", "status");
+      status.textContent = "Po kontrollohet lidhja me serverin…";
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch("/_expo/open?runtime=expo&platform=" + platform.value, {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("server");
+        const launch = await response.json();
+        const url = new URL(launch.url);
+        if (launch.runtime !== "expo" || !["exp:", "exps:"].includes(url.protocol) || url.hostname !== location.hostname) throw new Error("link");
+        attempted = true;
+        status.textContent = "Po hapet Expo Go. Nëse aplikacioni ngec, kthehu këtu për udhëzime.";
+        fallbackTimer = setTimeout(showGuidance, 15000);
+        window.location.assign(url.href);
+      } catch {
+        showError("Nuk u lidhëm me serverin. Kontrollo internetin dhe kërko personit që e ka nisur projektin ta rinisë serverin dhe të dërgojë QR-në e re. Pastaj provo përsëri.");
+      } finally {
+        clearTimeout(timeout);
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
