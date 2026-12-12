@@ -186,18 +186,18 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
   );
 }
 const styles = StyleSheet.create({
-  form: { gap: 14, padding: 26, borderRadius: 24, backgroundColor: '#141A35', borderWidth: 1, borderColor: '#30375b', boxShadow: '0 12px 34px rgba(2,5,18,0.28)' },
-  formTitle: { color: '#F4F3FF', fontFamily, fontSize: 27, fontWeight: '800', letterSpacing: -0.7 },
-  formHint: { color: '#A7AEC9', fontFamily, fontSize: 14, lineHeight: 22 },
-  input: { minHeight: 50, paddingHorizontal: 15, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: '#343b61', color: '#F4F3FF', backgroundColor: '#10162e', fontFamily, fontSize: 15 },
+  form: { gap: 14, padding: 26, borderRadius: 24, backgroundColor: '#191F16', borderWidth: 1, borderColor: '#343D2C', boxShadow: '0 12px 34px rgba(9,11,9,0.36)' },
+  formTitle: { color: '#F5F5F0', fontFamily, fontSize: 27, fontWeight: '800', letterSpacing: -0.7 },
+  formHint: { color: '#A6AA9D', fontFamily, fontSize: 14, lineHeight: 22 },
+  input: { minHeight: 50, paddingHorizontal: 15, paddingVertical: 13, borderRadius: 12, borderWidth: 1, borderColor: '#343D2C', color: '#F5F5F0', backgroundColor: '#111610', fontFamily, fontSize: 15 },
   formRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   halfInput: { flex: 1, minWidth: 135 },
-  fieldLabel: { color: '#E6E4FB', fontFamily, fontSize: 13, fontWeight: '700' },
+  fieldLabel: { color: '#F5F5F0', fontFamily, fontSize: 13, fontWeight: '700' },
   categories: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  categoryOption: { paddingHorizontal: 15, paddingVertical: 11, borderRadius: 10, backgroundColor: '#292044', borderWidth: 1, borderColor: '#493a70' },
-  selectedCategory: { backgroundColor: '#7952C7' },
-  categoryOptionText: { color: '#D1C2FF', fontFamily, fontSize: 13, fontWeight: '600' },
+  categoryOption: { paddingHorizontal: 15, paddingVertical: 11, borderRadius: 10, backgroundColor: '#232A1B', borderWidth: 1, borderColor: '#4B5930' },
+  selectedCategory: { backgroundColor: '#687D36' },
+  categoryOptionText: { color: '#A6AA9D', fontFamily, fontSize: 13, fontWeight: '600' },
   selectedCategoryText: { color: '#fff' },
   descriptionInput: { minHeight: 110, textAlignVertical: 'top' },
-  formMessage: { color: '#D4D7EA', fontFamily, fontSize: 14, lineHeight: 22 },
+  formMessage: { color: '#F5F5F0', fontFamily, fontSize: 14, lineHeight: 22 },
 });
