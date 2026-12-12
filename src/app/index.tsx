@@ -47,20 +47,9 @@ export default function Index() {
   const visible = filterEvents(events, { search, location, date, time, comingSoon, category, descending, mine, userId: user?.id });
   const explore = () => scroll.current?.scrollTo({ y: containerY.current + resultsY.current, animated: true });
   const reset = () => { setSearch(''); setCategory(null); setDate(''); setTime(''); setComingSoon(false); setLocation(''); setDescending(false); };
-  const home = () => { setMine(false); scroll.current?.scrollTo({ y: 0, animated: true }); };
   const openEvent = (e: Event) => router.push({ pathname: '/event/[id]', params: { id: String(e.id) } });
   return <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadEvents(); }} />}>
-      <View style={s.navShell}><View style={s.nav}>
-        <Pressable accessibilityRole="button" accessibilityLabel="MitroEvents, ballina" onPress={home} style={s.logo}><View style={s.logoMark}><Icon name="calendar" color="#fff" /></View><Text style={s.logoText}>Mitro<Text style={{ color: palette.blue }}>Events.</Text></Text></Pressable>
-        <View style={[s.navLinks, compact && { width: '100%', gap: 8, justifyContent: 'space-between' }]}>
-          {!compact && <Pressable accessibilityRole="button" onPress={home}><Text style={s.navText}>Ballina</Text></Pressable>}
-          <Pressable accessibilityRole="link" onPress={() => router.push('/eventet' as never)}><Text style={s.navText}>Eventet</Text></Pressable>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/eventet-e-mia' as never)}><Text style={s.navText}>Eventet e mia</Text></Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Njoftime: eventet e afërta" onPress={() => setNotifications(true)} style={s.iconButton}><Icon name="bell" color={palette.ink} /></Pressable>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/profili' as never)} style={s.profile}><Icon name="user" color={palette.blue} /><Text style={s.profileText}>{user ? 'Profili' : compact ? 'Hyr' : 'Hyr / Regjistrohu'}</Text></Pressable>
-        </View>
-      </View></View>
       <View style={ui.container} onLayout={e => { containerY.current = e.nativeEvent.layout.y; }}>
         <FadeIn><View style={[s.hero, { padding: compact ? 24 : width < 1050 ? 32 : 46, flexDirection: compact ? 'column' : 'row' }]}>
           <View style={s.heroGlow} /><View style={[s.heroCopy, { width: compact ? '100%' : '53%', flexShrink: 1 }]}>
