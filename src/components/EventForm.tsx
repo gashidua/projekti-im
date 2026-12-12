@@ -103,7 +103,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
             accessibilityLabel="Titulli i eventit"
             onChangeText={(value) => setDraft((current) => ({ ...current, titulli: value }))}
             placeholder="Titulli i eventit"
-            placeholderTextColor="#A7AEC9"
+            placeholderTextColor="#A6AA9D"
             style={styles.input}
             value={draft.titulli}
           />
@@ -136,7 +136,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
             accessibilityLabel="Vendi i eventit"
             onChangeText={(value) => setDraft((current) => ({ ...current, vendi: value }))}
             placeholder="Vendi"
-            placeholderTextColor="#A7AEC9"
+            placeholderTextColor="#A6AA9D"
             style={styles.input}
             value={draft.vendi}
           />
@@ -169,7 +169,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
             multiline
             onChangeText={(value) => setDraft((current) => ({ ...current, pershkrimi: value }))}
             placeholder="Përshkrimi"
-            placeholderTextColor="#A7AEC9"
+            placeholderTextColor="#A6AA9D"
             style={[styles.input, styles.descriptionInput]}
             value={draft.pershkrimi}
           />
