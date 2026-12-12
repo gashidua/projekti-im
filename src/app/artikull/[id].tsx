@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { gjeArtikullin } from "@/data/artikujt";
+import { palette } from "@/components/design";
 
 export default function Detajet() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,6 +26,6 @@ export default function Detajet() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, gap: 14 },
-  title: { fontSize: 24, fontWeight: "bold" },
-  description: { fontSize: 17, lineHeight: 25, color: "#475569" },
+  title: { fontSize: 24, fontWeight: "bold", color: palette.ink },
+  description: { fontSize: 17, lineHeight: 25, color: palette.muted },
 });
