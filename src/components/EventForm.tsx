@@ -103,7 +103,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
             accessibilityLabel="Titulli i eventit"
             onChangeText={(value) => setDraft((current) => ({ ...current, titulli: value }))}
             placeholder="Titulli i eventit"
-            placeholderTextColor="#737C91"
+            placeholderTextColor="#A7AEC9"
             style={styles.input}
             value={draft.titulli}
           />
@@ -136,7 +136,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
             accessibilityLabel="Vendi i eventit"
             onChangeText={(value) => setDraft((current) => ({ ...current, vendi: value }))}
             placeholder="Vendi"
-            placeholderTextColor="#737C91"
+            placeholderTextColor="#A7AEC9"
             style={styles.input}
             value={draft.vendi}
           />
@@ -169,7 +169,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
             multiline
             onChangeText={(value) => setDraft((current) => ({ ...current, pershkrimi: value }))}
             placeholder="Përshkrimi"
-            placeholderTextColor="#737C91"
+            placeholderTextColor="#A7AEC9"
             style={[styles.input, styles.descriptionInput]}
             value={draft.pershkrimi}
           />
@@ -199,5 +199,5 @@ const styles = StyleSheet.create({
   categoryOptionText: { color: '#D1C2FF', fontFamily, fontSize: 13, fontWeight: '600' },
   selectedCategoryText: { color: '#fff' },
   descriptionInput: { minHeight: 110, textAlignVertical: 'top' },
-  formMessage: { color: '#202943', fontFamily, fontSize: 14, lineHeight: 22 },
+  formMessage: { color: '#D4D7EA', fontFamily, fontSize: 14, lineHeight: 22 },
 });

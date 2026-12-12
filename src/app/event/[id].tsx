@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   art: { borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' },
   detailHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   back: { alignSelf: "flex-start", paddingVertical: 8 },
-  backText: { color: "#3155D9", fontFamily, fontSize: 15, fontWeight: "700" },
+  backText: { color: "#9EA9FF", fontFamily, fontSize: 15, fontWeight: "700" },
   state: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 20 },
   card: { gap: 24, padding: 26, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, backgroundColor: "#141A35", borderWidth: 1, borderColor: "#30375b", boxShadow: "0 10px 30px rgba(2,5,18,0.28)" },
   category: { color: "#a994ff", fontFamily, fontSize: 14, fontWeight: "700" },
