@@ -5,6 +5,7 @@ import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event } from '@/types/event';
 import { DatePickerField, TimePickerField } from '@/components/DateTimeFields';
 import { isEventDate } from '@/lib/event-filters';
+import { mitrovicaToday } from '@/lib/mitrovica-time';
 type EventDraft = Omit<Event, "id">;
 
 const emptyDraft = (): EventDraft => ({
@@ -42,8 +43,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
     };
     const endDate = payload.data_perfundimit ?? "";
     const endTime = payload.ora_perfundimit ?? "";
-    const today = new Date();
-    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const todayKey = mitrovicaToday();
     const validTime = (value: string) => {
       if (!/^\d{2}:\d{2}$/.test(value)) return false;
       const [hour, minute] = value.split(":").map(Number);

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { fontFamily, palette } from "@/components/design";
+import { mitrovicaToday } from "@/lib/mitrovica-time";
 
 type DateFieldProps = {
   label: string;
@@ -25,8 +26,8 @@ function parseDate(value: string) {
 
 export function DatePickerField({ label, value, onChange, minimumDate }: DateFieldProps) {
   const [visible, setVisible] = useState(false);
-  const [month, setMonth] = useState(() => parseDate(value) ?? new Date());
-  const today = dateKey(new Date());
+  const [month, setMonth] = useState(() => parseDate(value) ?? parseDate(mitrovicaToday()) ?? new Date());
+  const today = mitrovicaToday();
   const minDate = minimumDate ?? today;
   const selected = parseDate(value);
   const days = useMemo(() => {
@@ -44,7 +45,7 @@ export function DatePickerField({ label, value, onChange, minimumDate }: DateFie
   return <>
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${display ?? "Zgjidh datën"}`} onPress={() => { setMonth(selected ?? new Date()); setVisible(true); }} style={styles.trigger}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${display ?? "Zgjidh datën"}`} onPress={() => { setMonth(selected ?? parseDate(mitrovicaToday()) ?? new Date()); setVisible(true); }} style={styles.trigger}>
         <Text style={display ? styles.value : styles.placeholder}>{display ?? "Zgjidh datën"}</Text>
         <Text accessibilityElementsHidden style={styles.triggerIcon}>▦</Text>
       </Pressable>
@@ -78,7 +79,7 @@ export function DatePickerField({ label, value, onChange, minimumDate }: DateFie
               ><Text style={[styles.dayText, isSelected && styles.selectedDayText, disabled && styles.disabledDayText]}>{day.getDate()}</Text></Pressable>;
             })}
           </View>
-          <Pressable accessibilityRole="button" onPress={() => { setMonth(new Date()); }} style={styles.todayButton}><Text style={styles.todayText}>Shko te ky muaj</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => { setMonth(parseDate(mitrovicaToday()) ?? new Date()); }} style={styles.todayButton}><Text style={styles.todayText}>Shko te ky muaj</Text></Pressable>
           <Pressable accessibilityRole="button" onPress={() => setVisible(false)} style={styles.cancelButton}><Text style={styles.cancelText}>Mbyll</Text></Pressable>
         </View>
       </View>
