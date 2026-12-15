@@ -5,6 +5,11 @@ create table if not exists public.eventet (
   data date not null,
   ora time not null,
   vendi text not null,
+  latitude double precision,
+  longitude double precision,
+  constraint eventet_coordinates_pair check ((latitude is null) = (longitude is null)),
+  constraint eventet_latitude_range check (latitude is null or latitude between -90 and 90),
+  constraint eventet_longitude_range check (longitude is null or longitude between -180 and 180),
   kategoria text not null check (
     kategoria in ('Muzikë', 'Teatër', 'Ceremoni', 'Lojëra', 'Sport')
   ),

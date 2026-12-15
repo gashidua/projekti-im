@@ -14,6 +14,8 @@ export type Event = {
   data: string;
   ora: string;
   vendi: string;
+  latitude?: number | null;
+  longitude?: number | null;
   kategoria: EventCategory;
   pershkrimi: string;
   data_perfundimit?: string | null;
