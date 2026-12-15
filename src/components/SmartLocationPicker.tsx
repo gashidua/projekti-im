@@ -91,7 +91,7 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
         <TextInput
           accessibilityLabel={accessibilityLabel}
           autoCorrect={false}
-          onBlur={() => setFocused(false)}
+          onBlur={() => { setTimeout(() => setFocused(false), 180); }}
           onChangeText={onChangeText}
           onFocus={() => setFocused(true)}
           placeholder={placeholder}
@@ -112,7 +112,7 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
               <Text style={styles.resultHint}>Mitrovicë, Kosovë</Text>
             </Pressable>)}
           </ScrollView> : null}
-          <Text style={styles.attribution}>Të dhënat gjeografike: OpenStreetMap · geoBoundaries</Text>
+          <Text style={styles.attribution}>© OpenStreetMap contributors · geoBoundaries (CC BY-SA 2.0)</Text>
         </View>
       ) : null}
     </View>

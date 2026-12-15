@@ -59,7 +59,8 @@ async function getMunicipalityPolygons() {
 }
 
 function locationLabel(properties: Record<string, unknown>) {
-  const name = typeof properties.name === 'string' ? properties.name.trim() : '';
+  const name = [properties.name, properties.street, properties.locality, properties.city]
+    .find((value): value is string => typeof value === 'string' && value.trim().length > 0)?.trim() ?? '';
   if (!name) return '';
   const secondary = [properties.street, properties.housenumber, properties.district]
     .filter((value): value is string => typeof value === 'string' && value.trim().length > 0 && value.trim().toLocaleLowerCase() !== name.toLocaleLowerCase())
