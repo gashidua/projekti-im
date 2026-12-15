@@ -4,8 +4,10 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event } from '@/types/event';
 import { DatePickerField, TimePickerField } from '@/components/DateTimeFields';
+import { SmartLocationPicker } from '@/components/SmartLocationPicker';
 import { isEventDate } from '@/lib/event-filters';
 import { mitrovicaToday } from '@/lib/mitrovica-time';
+import type { SmartLocation } from '@/lib/locations';
 type EventDraft = Omit<Event, "id">;
 
 const emptyDraft = (): EventDraft => ({
@@ -27,6 +29,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
   } : emptyDraft());
   const [saving, setSaving] = useState(false);
   const [formMessage, setFormMessage] = useState<string | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<SmartLocation | null>(null);
   const saveEvent = async () => {
     setFormMessage(null);
 
@@ -41,6 +44,10 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
       vendi: draft.vendi.trim(),
       pershkrimi: draft.pershkrimi.trim(),
     };
+    const keepsExistingLocation = Boolean(event && payload.vendi === event.vendi);
+    const hasValidLocation = keepsExistingLocation || selectedLocation?.label === payload.vendi;
+    payload.latitude = keepsExistingLocation ? event?.latitude ?? null : selectedLocation?.latitude ?? null;
+    payload.longitude = keepsExistingLocation ? event?.longitude ?? null : selectedLocation?.longitude ?? null;
     const endDate = payload.data_perfundimit ?? "";
     const endTime = payload.ora_perfundimit ?? "";
     const todayKey = mitrovicaToday();
@@ -50,9 +57,15 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
       return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59;
     };
 
+    if (!hasValidLocation) {
+      setFormMessage('Zgjidh një lokacion nga sugjerimet e Komunës së Mitrovicës.');
+      return;
+    }
+
     if (
       !payload.titulli ||
       !payload.vendi ||
+      !hasValidLocation ||
       !payload.pershkrimi ||
       !isEventDate(payload.data) || payload.data < todayKey ||
       !validTime(payload.ora) ||
@@ -132,12 +145,12 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
               onChange={(value) => setDraft((current) => ({ ...current, ora_perfundimit: value }))}
             />
           </View>
-          <TextInput
+          <SmartLocationPicker
             accessibilityLabel="Vendi i eventit"
+            label="Vendi"
             onChangeText={(value) => setDraft((current) => ({ ...current, vendi: value }))}
-            placeholder="Vendi"
-            placeholderTextColor="#A6AA9D"
-            style={styles.input}
+            onLocationSelected={setSelectedLocation}
+            placeholder="Kërko në Komunën e Mitrovicës…"
             value={draft.vendi}
           />
           <Text style={styles.fieldLabel}>Kategoria</Text>
