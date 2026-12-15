@@ -6,6 +6,7 @@ import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event, type EventCategory } from '@/types/event';
 import { Action, Badge, categories, fontFamily, gradients, MotionPressable, EventArtwork, FadeIn, Icon, palette, Skeletons, ui } from '@/components/design';
 import { DatePickerField, TimePickerField } from '@/components/DateTimeFields';
+import { SmartLocationPicker } from '@/components/SmartLocationPicker';
 import { filterEvents } from '@/lib/event-filters';
 import { loadActiveEvents } from '@/lib/mitrovica-time';
 
@@ -20,7 +21,7 @@ export default function Index() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true), [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState(''), [location, setLocation] = useState(''), [date, setDate] = useState(''), [time, setTime] = useState('');
+  const [search, setSearch] = useState(''), [location, setLocation] = useState(''), [locationQuery, setLocationQuery] = useState(''), [date, setDate] = useState(''), [time, setTime] = useState('');
   const [category, setCategory] = useState<EventCategory | null>(null);
   const [descending, setDescending] = useState(false), [comingSoon, setComingSoon] = useState(false), [mine, setMine] = useState(false), [notifications, setNotifications] = useState(false);
   const loadEvents = useCallback(async () => {
@@ -48,7 +49,7 @@ export default function Index() {
   }, [loadEvents]);
   const visible = filterEvents(events, { search, location, date, time, comingSoon, category, descending, mine, userId: user?.id });
   const explore = () => scroll.current?.scrollTo({ y: containerY.current + resultsY.current, animated: true });
-  const reset = () => { setSearch(''); setCategory(null); setDate(''); setTime(''); setComingSoon(false); setLocation(''); setDescending(false); };
+  const reset = () => { setSearch(''); setCategory(null); setDate(''); setTime(''); setComingSoon(false); setLocation(''); setLocationQuery(''); setDescending(false); };
   const openEvent = (e: Event) => router.push({ pathname: '/event/[id]', params: { id: String(e.id) } });
   return <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={compact && s.compactPage} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadEvents(); }} />}>
@@ -72,7 +73,7 @@ export default function Index() {
             <View style={[s.filterRow, compact && s.compactFilterRow]}>
               <View style={[s.filterField, compact && s.compactFilterField]}><DatePickerField label="DATA E EVENTIT" value={date} onChange={value => { setDate(value); setComingSoon(false); }} /></View>
               <View style={[s.filterField, compact && s.compactFilterField]}><TimePickerField label="ORA E EVENTIT" value={time} onChange={value => { setTime(value); setComingSoon(false); }} /></View>
-              <View style={[s.filterField, compact && s.compactFilterField]}><Text style={s.label}>LOKACIONI</Text><View style={s.filterInput}><Icon name="pin" size={18} /><TextInput accessibilityLabel="Filtro lokacionin" placeholder="Kërko vendin…" placeholderTextColor={palette.muted} value={location} onChangeText={setLocation} style={s.inlineInput} /></View></View>
+              <View style={[s.filterField, compact && s.compactFilterField]}><SmartLocationPicker accessibilityLabel="Filtro lokacionin" label="LOKACIONI" leadingIcon="pin" onChangeText={setLocationQuery} onLocationSelected={place => setLocation(place?.label ?? '')} placeholder="Kërko vendin…" value={locationQuery} /></View>
               <View style={[s.filterField, compact && s.compactFilterField]}><Text style={s.label}>RENDITJA</Text><Action secondary onPress={() => setDescending(!descending)}>{descending ? 'Data: më të vonat ↓' : 'Data: më të afërtat ↑'}</Action></View>
             </View>
             <View style={[s.comingSoonRow, compact && s.compactComingSoonRow]}>

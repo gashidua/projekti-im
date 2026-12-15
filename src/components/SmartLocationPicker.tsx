@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import { fontFamily, palette } from '@/components/design';
+import { fontFamily, Icon, palette } from '@/components/design';
 import { searchMitrovicaLocations, type SmartLocation } from '@/lib/locations';
 
 type Props = {
@@ -12,9 +12,10 @@ type Props = {
   accessibilityLabel: string;
   containerStyle?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
+  leadingIcon?: string;
 };
 
-export function SmartLocationPicker({ value, onChangeText, onLocationSelected, label, placeholder = 'Kërko lokacionin…', accessibilityLabel, containerStyle, inputStyle }: Props) {
+export function SmartLocationPicker({ value, onChangeText, onLocationSelected, label, placeholder = 'Kërko lokacionin…', accessibilityLabel, containerStyle, inputStyle, leadingIcon }: Props) {
   const [suggestions, setSuggestions] = useState<SmartLocation[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -86,6 +87,7 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
     <View style={[styles.root, containerStyle, focused && styles.activeRoot]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={styles.inputRow}>
+        {leadingIcon ? <View style={styles.leading}><Icon name={leadingIcon} size={18} /></View> : null}
         <TextInput
           accessibilityLabel={accessibilityLabel}
           autoCorrect={false}
@@ -123,6 +125,7 @@ const styles = StyleSheet.create({
   label: { color: palette.ink, fontFamily, fontSize: 13, fontWeight: '700', marginBottom: 7 },
   inputRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: palette.line, borderRadius: 12, backgroundColor: '#111610' },
   input: { flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: 14, paddingVertical: 12, color: palette.ink, fontFamily, fontSize: 15 },
+  leading: { paddingLeft: 12 },
   clearButton: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   clearText: { color: palette.muted, fontSize: 25, lineHeight: 28 },
   dropdown: { position: 'absolute', top: 55, left: 0, right: 0, maxHeight: 280, borderRadius: 12, borderWidth: 1, borderColor: palette.line, backgroundColor: '#191F16', boxShadow: '0 12px 28px rgba(0,0,0,0.42)', zIndex: 40, elevation: 12, overflow: 'hidden' },
