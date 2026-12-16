@@ -13,7 +13,11 @@ type MunicipalityFeature = {
   geometry: { type: 'Polygon' | 'MultiPolygon'; coordinates: Polygon | Polygon[] };
 };
 
-const municipalityName = /^(mitrovica|mitrovicë|kosovska mitrovica|mitrovica south|south mitrovica|mitrovicë e jugut)$/i;
+function isMitrovicaSouthBoundary(name: string | undefined) {
+  if (!name) return false;
+  const normalized = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('en').replace(/[^a-z0-9]+/g, ' ').trim();
+  return normalized.includes('mitrovic') && !/(north|veriore|sever|nord|mitrovica e veriut)/.test(normalized);
+}
 const boundaryUrl = 'https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/XKX/ADM2/geoBoundaries-XKX-ADM2_simplified.geojson';
 const geocoderUrl = 'https://photon.komoot.io/api/';
 let municipalityPolygons: Polygon[] | null = null;
@@ -47,7 +51,7 @@ async function getMunicipalityPolygons() {
       const response = await fetch(boundaryUrl);
       if (!response.ok) throw new Error('Kufiri administrativ nuk mund të ngarkohet. Kontrollo lidhjen dhe provo përsëri.');
       const data = await response.json() as { features?: MunicipalityFeature[] };
-      const feature = data.features?.find((item) => municipalityName.test(item.properties?.shapeName ?? ''));
+      const feature = data.features?.find((item) => isMitrovicaSouthBoundary(item.properties?.shapeName));
       if (!feature?.geometry?.coordinates) throw new Error('Kufiri administrativ i Mitrovicës nuk u gjet.');
       const coordinates = feature.geometry.coordinates;
       const polygons = feature.geometry.type === 'Polygon' ? [coordinates as Polygon] : coordinates as Polygon[];
