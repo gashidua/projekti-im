@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import type { User } from '@supabase/supabase-js';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
@@ -21,9 +21,10 @@ export default function Index() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true), [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState(''), [location, setLocation] = useState(''), [locationQuery, setLocationQuery] = useState(''), [date, setDate] = useState(''), [time, setTime] = useState('');
+  const [location, setLocation] = useState(''), [locationQuery, setLocationQuery] = useState(''), [date, setDate] = useState(''), [time, setTime] = useState('');
   const [category, setCategory] = useState<EventCategory | null>(null);
-  const [descending, setDescending] = useState(false), [comingSoon, setComingSoon] = useState(false), [mine, setMine] = useState(false), [notifications, setNotifications] = useState(false);
+  const [descending, setDescending] = useState(false), [comingSoon, setComingSoon] = useState(false), [notifications, setNotifications] = useState(false);
+  const mine = false;
   const loadEvents = useCallback(async () => {
     if (!supabase) { setError(supabaseConfigError); setLoading(false); setRefreshing(false); return; }
     setError(null);
@@ -47,9 +48,9 @@ export default function Index() {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [loadEvents]);
-  const visible = filterEvents(events, { search, location, date, time, comingSoon, category, descending, mine, userId: user?.id });
+  const visible = filterEvents(events, { search: '', location, date, time, comingSoon, category, descending, mine, userId: user?.id });
   const explore = () => scroll.current?.scrollTo({ y: containerY.current + resultsY.current, animated: true });
-  const reset = () => { setSearch(''); setCategory(null); setDate(''); setTime(''); setComingSoon(false); setLocation(''); setLocationQuery(''); setDescending(false); };
+  const reset = () => { setCategory(null); setDate(''); setTime(''); setComingSoon(false); setLocation(''); setLocationQuery(''); setDescending(false); };
   const openEvent = (e: Event) => router.push({ pathname: '/event/[id]', params: { id: String(e.id) } });
   return <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={compact && s.compactPage} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadEvents(); }} />}>
@@ -64,7 +65,6 @@ export default function Index() {
           </View>
           <View style={[s.heroVisual, compact && { flex: 0, marginLeft: 0, marginTop: 28, width: '100%' }]}><View style={[s.heroPhoto, compact && { transform: [{ rotate: '0deg' }] }]}><EventArtwork event={events[0]} hero height={compact ? 220 : 360} /><View style={s.glass}><Text style={s.glassLabel}>{events[0] ? 'I RADHËS NË QYTET' : 'ZBULO QYTETIN'}</Text><Text numberOfLines={2} style={s.glassTitle}>{events[0]?.titulli || 'Përvoja që ia vlejnë'}</Text>{events[0] && <Text style={s.glassDate}>{events[0].data} · {events[0].ora.slice(0, 5)}</Text>}</View></View>{!compact && <View style={s.floatingTag}><Icon name="calendar" color={palette.violet} /><Text style={{ color: '#F5F5F0', fontFamily, fontSize: 11, fontWeight: '700' }}>Momenti yt i radhës</Text></View>}</View>
         </View></FadeIn>
-        <View style={s.searchBar}><Icon name="search" color={palette.blue} size={23} /><TextInput accessibilityLabel="Kërko sipas emrit të eventit" placeholder="Çfarë dëshiron të përjetosh?" placeholderTextColor={palette.muted} value={search} onChangeText={setSearch} onSubmitEditing={explore} style={s.searchInput} returnKeyType="search" /><Action onPress={explore} icon="search">{compact ? 'Kërko' : 'Gjej eventin'}</Action></View>
         <View style={s.sectionHead}><View style={{ gap: 8 }}><Text style={ui.eyebrow}>NDIQ INTERESAT E TUA</Text><Text style={s.sectionTitle}>Çfarë të frymëzon?</Text></View><Text style={s.smallNote}>5 kategori për të eksploruar</Text></View>
         <View style={s.categoryGrid}>{eventCategories.map(name => <CategoryTile key={name} name={name} count={events.filter(e => e.kategoria === name).length} selected={category === name} onPress={() => { setCategory(category === name ? null : name); explore(); }} />)}</View>
         <View onLayout={e => { resultsY.current = e.nativeEvent.layout.y; }} style={{ gap: 22 }}>

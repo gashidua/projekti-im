@@ -42,7 +42,8 @@ export default function EventDetails() {
   }, [id]);
 
   useEffect(() => {
-    void loadEvent();
+    const timer = setTimeout(() => void loadEvent(), 0);
+    return () => clearTimeout(timer);
   }, [loadEvent]);
 
   return (

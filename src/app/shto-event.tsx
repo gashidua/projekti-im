@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Event } from '@/types/event';
 import { EventForm } from '@/components/EventForm';
@@ -11,6 +11,20 @@ export default function ShtoEvent() {
   const [event, setEvent] = useState<Event | undefined>();
   const [loading, setLoading] = useState(Boolean(id));
   const [message, setMessage] = useState('');
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const formTop = useRef(0);
+  const fieldTop = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const revealField = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      if (fieldTop.current !== null) scroll.current?.scrollTo({ y: Math.max(0, formTop.current + fieldTop.current - 16), animated: true });
+    }, 150);
+  };
+  useEffect(() => {
+    const keyboard = Keyboard.addListener('keyboardDidShow', revealField);
+    return () => { keyboard.remove(); if (timer.current) clearTimeout(timer.current); };
+  }, []);
   useEffect(() => {
     let active = true;
     if (!id) return;
@@ -26,9 +40,10 @@ export default function ShtoEvent() {
     })();
     return () => { active = false; };
   }, [id]);
-  return <ScrollView style={ui.page} contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 850, alignSelf: 'center', padding: 22, gap: 18, paddingBottom: 48 }}>
+  return <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 850, alignSelf: 'center', padding: 16, gap: 14, paddingBottom: 48 }}>
     <Text style={ui.eyebrow}>{id ? 'PËRDITËSO PUBLIKIMIN' : 'NDAJE ME QYTETIN'}</Text>
     <Text style={ui.title}>{id ? 'Ndrysho eventin' : 'Shto event'}</Text>
-    {loading ? <ActivityIndicator color={palette.blue} /> : message ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>{message}</Text><Action onPress={() => router.push('/hyrja')}>Hyr në llogari</Action></View> : <EventForm event={event} onSaved={() => { if (id) router.replace('/eventet-e-mia' as never); }} />}
-  </ScrollView>;
+    {loading ? <ActivityIndicator color={palette.blue} /> : message ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>{message}</Text><Action onPress={() => router.push('/hyrja')}>Hyr në llogari</Action></View> : <View onLayout={e => { formTop.current = e.nativeEvent.layout.y; }}><EventForm event={event} onFieldFocus={y => { fieldTop.current = y; revealField(); }} onSaved={() => { if (id) router.replace('/eventet-e-mia' as never); }} /></View>}
+  </ScrollView></KeyboardAvoidingView>;
 }

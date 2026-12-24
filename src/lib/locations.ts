@@ -85,7 +85,7 @@ export async function searchMitrovicaLocations(query: string, signal?: AbortSign
   });
   const response = await fetch(`${geocoderUrl}?${params.toString()}`, { signal });
   if (!response.ok) throw new Error('Kërkimi i lokacioneve është përkohësisht i padisponueshëm. Provo përsëri.');
-  const data = await response.json() as { features?: Array<{ geometry?: { coordinates?: number[] }; properties?: Record<string, unknown> }> };
+  const data = await response.json() as { features?: { geometry?: { coordinates?: number[] }; properties?: Record<string, unknown> }[] };
   const seen = new Set<string>();
   return (data.features ?? []).flatMap((feature) => {
     const coordinates = feature.geometry?.coordinates;

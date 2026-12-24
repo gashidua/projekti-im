@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import type { Event, EventCategory } from '@/types/event';
@@ -46,7 +46,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function MotionPressable({ children, style, lift = 3, ...props }: Omit<PressableProps, 'children' | 'style'> & { children: ReactNode; style?: StyleProp<ViewStyle>; lift?: number }) {
   const reduce = useReducedMotion();
   const [hover, setHover] = useState(false), [pressed, setPressed] = useState(false);
-  const y = useRef(new Animated.Value(0)).current, scale = useRef(new Animated.Value(1)).current;
+  const [y] = useState(() => new Animated.Value(0)), [scale] = useState(() => new Animated.Value(1));
   useEffect(() => {
     const targetY = hover && !props.disabled ? -lift : 0;
     const targetScale = pressed && !props.disabled ? 0.985 : 1;
@@ -64,7 +64,7 @@ export function Action({ children, onPress, secondary = false, disabled = false,
   return <MotionPressable accessibilityRole="button" disabled={disabled} onPress={onPress} lift={2} style={[ui.action, secondary && ui.secondary, style]}><Text style={[ui.actionText, secondary && { color: palette.ink }]}>{children}</Text>{icon && <Icon name={icon} color={secondary ? palette.blue : '#fff'} size={18} />}</MotionPressable>;
 }
 export function FadeIn({ children }: { children: ReactNode }) {
-  const opacity = useRef(new Animated.Value(1)).current;
+  const [opacity] = useState(() => new Animated.Value(1));
   const reduce = useReducedMotion();
   useEffect(() => {
     if (reduce) { opacity.setValue(1); return; }
@@ -76,13 +76,12 @@ export function FadeIn({ children }: { children: ReactNode }) {
   return <Animated.View style={{ opacity }}>{children}</Animated.View>;
 }
 export function EventArtwork({ event, hero = false, height }: { event?: Event; hero?: boolean; height?: number }) {
-  const [failed, setFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const url = event?.foto_url || event?.imazhi_url || event?.image_url;
-  useEffect(() => setFailed(false), [url]);
   const category = categories[event?.kategoria || 'Muzikë'] || categories['Muzikë'];
-  const representative = !url || failed;
+  const representative = !url || failedUrl === url;
   return <View style={[ui.art, hero && { height: 360 }, height !== undefined && { height }, { backgroundColor: category.color }]}>
-    <Image source={representative ? categoryPhotos[event?.kategoria || 'Muzikë'] || categoryPhotos['Muzikë'] : { uri: url }} onError={representative ? undefined : () => setFailed(true)} accessibilityLabel={representative ? `Foto përfaqësuese: ${event?.kategoria || 'Muzikë'}` : event?.titulli} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
+    <Image source={representative ? categoryPhotos[event?.kategoria || 'Muzikë'] || categoryPhotos['Muzikë'] : { uri: url }} onError={representative ? undefined : () => setFailedUrl(url ?? null)} accessibilityLabel={representative ? `Foto përfaqësuese: ${event?.kategoria || 'Muzikë'}` : event?.titulli} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: 'linear-gradient(180deg, rgba(9,11,9,0.02) 45%, rgba(9,11,9,0.68))' }]} />
     {representative && <Text style={[ui.fallbackLabel, hero && { top: 12, bottom: undefined }]}>Foto përfaqësuese</Text>}
   </View>;
@@ -92,7 +91,7 @@ export function Badge({ category }: { category: EventCategory }) {
   return <View style={[ui.badge, { backgroundColor: item.soft, borderColor: `${item.color}18` }]}><Icon name={category} color={item.color} size={14} /><Text style={{ fontFamily, color: item.color, fontSize: 12, fontWeight: '600' }}>{category}</Text></View>;
 }
 export function Skeletons() {
-  const opacity = useRef(new Animated.Value(1)).current;
+  const [opacity] = useState(() => new Animated.Value(1));
   const reduce = useReducedMotion();
   useEffect(() => {
     if (reduce) { opacity.setValue(1); return; }

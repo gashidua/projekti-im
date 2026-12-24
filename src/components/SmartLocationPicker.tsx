@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { fontFamily, Icon, palette } from '@/components/design';
 import { searchMitrovicaLocations, type SmartLocation } from '@/lib/locations';
@@ -13,38 +13,26 @@ type Props = {
   containerStyle?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
   leadingIcon?: string;
+  onInputFocus?: () => void;
 };
 
-export function SmartLocationPicker({ value, onChangeText, onLocationSelected, label, placeholder = 'Kërko lokacionin…', accessibilityLabel, containerStyle, inputStyle, leadingIcon }: Props) {
+export function SmartLocationPicker({ value, onChangeText, onLocationSelected, label, placeholder = 'Kërko lokacionin…', accessibilityLabel, containerStyle, inputStyle, leadingIcon, onInputFocus }: Props) {
   const [suggestions, setSuggestions] = useState<SmartLocation[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [selected, setSelected] = useState<SmartLocation | null>(null);
   const [focused, setFocused] = useState(false);
-  const requestRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (selected?.label === value) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
       setSuggestions([]);
       setMessage(null);
-      return;
-    }
-    if (selected) {
-      setSelected(null);
-      onLocationSelected(null);
-    }
-    setSuggestions([]);
-    setMessage(null);
-    requestRef.current?.abort();
-    if (!focused || value.trim().length < 2) {
-      setLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    requestRef.current = controller;
-    setLoading(true);
-    const timer = setTimeout(() => {
+      if (selected?.label === value || !focused || value.trim().length < 2) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
       void searchMitrovicaLocations(value, controller.signal)
         .then((results) => {
           if (controller.signal.aborted) return;
@@ -63,7 +51,15 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
       clearTimeout(timer);
       controller.abort();
     };
-  }, [value, focused]);
+  }, [value, focused, selected]);
+
+  const changeText = (text: string) => {
+    if (selected && text !== selected.label) {
+      setSelected(null);
+      onLocationSelected(null);
+    }
+    onChangeText(text);
+  };
 
   const chooseLocation = (location: SmartLocation) => {
     setSelected(location);
@@ -92,8 +88,8 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
           accessibilityLabel={accessibilityLabel}
           autoCorrect={false}
           onBlur={() => { setTimeout(() => setFocused(false), 180); }}
-          onChangeText={onChangeText}
-          onFocus={() => setFocused(true)}
+          onChangeText={changeText}
+          onFocus={() => { setFocused(true); onInputFocus?.(); }}
           placeholder={placeholder}
           placeholderTextColor={palette.muted}
           style={[styles.input, inputStyle]}

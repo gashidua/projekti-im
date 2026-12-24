@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Action, fontFamily } from '@/components/design';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
@@ -8,6 +8,7 @@ import { SmartLocationPicker } from '@/components/SmartLocationPicker';
 import { isEventDate } from '@/lib/event-filters';
 import { mitrovicaToday } from '@/lib/mitrovica-time';
 import type { SmartLocation } from '@/lib/locations';
+import { EventPhotoField } from '@/components/EventPhotoField';
 type EventDraft = Omit<Event, "id">;
 
 const emptyDraft = (): EventDraft => ({
@@ -21,11 +22,15 @@ const emptyDraft = (): EventDraft => ({
   pershkrimi: "",
 });
 
-export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Event }) {
+export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => void; event?: Event; onFieldFocus?: (y: number) => void }) {
+  const fieldPositions = useRef<Record<string, number>>({});
+  const trackField = (name: string, y: number) => { fieldPositions.current[name] = y; };
+  const focusField = (name: string) => onFieldFocus?.(fieldPositions.current[name] ?? 0);
   const [draft, setDraft] = useState<EventDraft>(() => event ? {
     titulli: event.titulli, data: event.data, ora: event.ora,
     data_perfundimit: event.data_perfundimit ?? '', ora_perfundimit: event.ora_perfundimit ?? '',
     vendi: event.vendi, kategoria: event.kategoria, pershkrimi: event.pershkrimi,
+    foto_url: event.foto_url || event.imazhi_url || event.image_url || null,
   } : emptyDraft());
   const [saving, setSaving] = useState(false);
   const [formMessage, setFormMessage] = useState<string | null>(null);
@@ -112,14 +117,15 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
           <Text style={styles.formHint}>
             {event ? 'Përditëso të dhënat e eventit.' : 'Hyr në llogari para se të shtosh një event.'}
           </Text>
-          <TextInput
+          <View onLayout={e => trackField('title', e.nativeEvent.layout.y)}><TextInput
             accessibilityLabel="Titulli i eventit"
+            onFocus={() => focusField('title')}
             onChangeText={(value) => setDraft((current) => ({ ...current, titulli: value }))}
             placeholder="Titulli i eventit"
             placeholderTextColor="#A6AA9D"
             style={styles.input}
             value={draft.titulli}
-          />
+          /></View>
           <View style={styles.formRow}>
             <DatePickerField
               label="Data e eventit"
@@ -145,14 +151,15 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
               onChange={(value) => setDraft((current) => ({ ...current, ora_perfundimit: value }))}
             />
           </View>
-          <SmartLocationPicker
+          <View onLayout={e => trackField('location', e.nativeEvent.layout.y)}><SmartLocationPicker
             accessibilityLabel="Vendi i eventit"
             label="Vendi"
             onChangeText={(value) => setDraft((current) => ({ ...current, vendi: value }))}
             onLocationSelected={setSelectedLocation}
+            onInputFocus={() => focusField('location')}
             placeholder="Kërko në Komunën e Mitrovicës…"
             value={draft.vendi}
-          />
+          /></View>
           <Text style={styles.fieldLabel}>Kategoria</Text>
           <View style={styles.categories}>
             {eventCategories.map((category) => (
@@ -160,7 +167,7 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
                 accessibilityRole="button"
                 accessibilityState={{ selected: draft.kategoria === category }}
                 key={category}
-                onPress={() => setDraft((current) => ({ ...current, kategoria: category }))}
+                onPress={() => setDraft((current) => current.kategoria === category ? current : ({ ...current, kategoria: category, foto_url: null }))}
                 style={[
                   styles.categoryOption,
                   draft.kategoria === category && styles.selectedCategory,
@@ -177,15 +184,17 @@ export function EventForm({ onSaved, event }: { onSaved: () => void; event?: Eve
               </Pressable>
             ))}
           </View>
-          <TextInput
+          <EventPhotoField category={draft.kategoria} photo={draft.foto_url ?? null} onChange={photo => setDraft(current => ({ ...current, foto_url: photo }))} />
+          <View onLayout={e => trackField('description', e.nativeEvent.layout.y)}><TextInput
             accessibilityLabel="Përshkrimi i eventit"
+            onFocus={() => focusField('description')}
             multiline
             onChangeText={(value) => setDraft((current) => ({ ...current, pershkrimi: value }))}
             placeholder="Përshkrimi"
             placeholderTextColor="#A6AA9D"
             style={[styles.input, styles.descriptionInput]}
             value={draft.pershkrimi}
-          />
+          /></View>
           {formMessage ? (
             <Text accessibilityLiveRegion="polite" style={styles.formMessage}>
               {formMessage}
