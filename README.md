@@ -87,6 +87,23 @@ See the [Expo connection guide](https://docs.expo.dev/get-started/start-developi
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Install on an iPhone with Xcode (without TestFlight)
+
+Follow the [Mac and Xcode setup guide](docs/ios-xcode.md) to generate the native
+iOS workspace, select your Apple signing team, and install MitroEvents directly
+on your iPhone. On the Mac, after installing the project dependencies and setting
+up the private Supabase environment, run:
+
+```bash
+npm run ios:prepare
+npm run ios:xcode
+```
+
+Use **Release** in Xcode's Run scheme to include the JavaScript bundle so the
+installed app opens without Expo Go or a running development server. A free
+Apple **Personal Team** supports testing on your own iPhone; its provisioning
+expires after seven days and requires rebuilding and reinstalling.
+
 ## Get a fresh project
 
 When you're ready, run:

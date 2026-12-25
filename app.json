@@ -8,6 +8,7 @@
     "scheme": "projektiim",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.mitroevents.app",
       "icon": "./assets/expo.icon"
     },
     "android": {

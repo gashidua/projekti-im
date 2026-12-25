@@ -45,6 +45,9 @@
     "reset-project": "node ./scripts/reset-project.js",
     "android": "npm run start -- --android",
     "ios": "npm run start -- --ios",
+    "ios:prepare": "expo prebuild --platform ios",
+    "ios:xcode": "xed ios",
+    "ios:device": "expo run:ios --device --configuration Release",
     "web": "expo start --web",
     "lint": "expo lint"
   },
