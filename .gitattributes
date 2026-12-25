@@ -1,0 +1,2 @@
+# Keep native iOS text files compatible with macOS tools.
+ios/** text=auto eol=lf

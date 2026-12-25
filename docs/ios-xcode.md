@@ -3,13 +3,23 @@
 This workflow builds and installs the app directly from a Mac onto your iPhone.
 It does not use TestFlight, App Store Connect, or EAS Build.
 
-## Why there is no Xcode project yet
+## Open the included Xcode project
 
-This is an Expo SDK 58 project. Expo generates the native `ios/` directory from
-`app.json` and the installed packages. The directory is intentionally ignored by
-Git, so cloning the repository does not include an `.xcodeproj` or `.xcworkspace`.
-Generate it on the Mac using the commands below; Expo skips iOS prebuild on
-Windows, and Xcode itself requires macOS.
+The native `ios/` project is permanently included in this repository alongside
+the Expo SDK 58 app. On the Mac, choose **Xcode > File > Open** and select:
+
+```text
+ios/MitroEvents.xcworkspace
+```
+
+You can also double-click that workspace in Finder. Use the workspace rather
+than `MitroEvents.xcodeproj`, because it includes the CocoaPods dependencies.
+Install those dependencies once using the setup below before the first build.
+Keep the whole repository on the Mac: Xcode also uses `src/`, assets, and the
+installed `node_modules` outside `ios/`.
+
+Expo Go still works with `npm start`. The Xcode project builds the same app;
+there is no separate copy of the screens to maintain.
 
 ## Prepare the Mac
 
@@ -36,10 +46,12 @@ publishable/anon key only. The local `.env` is ignored by Git and does not come
 with a clone; never commit it or use a `service_role` key. Expo includes the
 public values in the app at build time, so rebuild after changing them.
 
-Generate the iOS project and install its native dependencies:
+Install the native dependencies inside the included iOS project:
 
 ```bash
-npm run ios:prepare
+cd ios
+pod install
+cd ..
 ```
 
 Wait for CocoaPods to finish successfully, then open the workspace:
@@ -48,10 +60,9 @@ Wait for CocoaPods to finish successfully, then open the workspace:
 npm run ios:xcode
 ```
 
-The open command runs `xed ios`. To open it manually, use
-`ios/MitroEvents.xcworkspace`, including the Pods project, rather than the
-`.xcodeproj` alone. Keep the whole repository on the Mac because Xcode also
-needs the JavaScript source, assets, and `node_modules` outside `ios/`.
+The open command runs `xed ios`, which opens the same included workspace.
+The native files have been generated and checked structurally; compilation,
+CocoaPods resolution, and device signing must be verified on the Mac.
 
 ## Sign and install on the iPhone
 
@@ -72,9 +83,10 @@ needs the JavaScript source, assets, and `node_modules` outside `ios/`.
 6. Select your connected iPhone as the run destination beside the **MitroEvents**
    scheme. For a simulator, select an iPhone simulator instead; signing is not
    required for the simulator.
-7. Open **Product > Scheme > Edit Scheme > Run > Info** and set
-   **Build Configuration** to **Release**. This bundles the JavaScript and assets
-   inside the app so it can open without a running development server.
+7. The included shared scheme already uses **Release** for Run. Confirm this
+   under **Product > Scheme > Edit Scheme > Run > Info**. Release bundles the
+   current JavaScript and assets inside the app so it can open without a running
+   development server.
 8. Choose **Product > Run** (**Cmd+R**). Wait for compilation and installation.
    If iOS asks you to trust the developer, follow the prompt under
    **Settings > General > VPN & Device Management**, then run again.
@@ -87,6 +99,25 @@ npm run ios:device
 ```
 
 This is different from `npm run ios`, which keeps the existing Expo Go workflow.
+
+## Keep developing and reinstall later
+
+1. Continue editing the Expo app and testing with `npm start` and Expo Go.
+2. Bring the latest project changes to the Mac. For UI and TypeScript changes,
+   open the same `ios/MitroEvents.xcworkspace`, select the iPhone, and run again.
+   The Release build bundles the latest source on each build.
+3. If `package-lock.json` changed, update the Mac's JavaScript dependencies with
+   `npm ci`. If native packages, `app.json` native settings, or config plugins
+   changed, run `npm run ios:prepare` on the Mac to sync the native files and
+   CocoaPods before building.
+4. Commit the updated native source and `ios/Podfile.lock` after the first
+   successful CocoaPods installation. Keep `Pods/`, build outputs, local signing
+   overrides, and Xcode user settings out of Git.
+
+The native project stays in Git. Avoid `prebuild --clean` for routine updates:
+it deletes and regenerates the native project, including local signing choices
+and the shared scheme. When `ios/` is present, EAS Build also uses it directly,
+so native configuration changes must be synced before an iOS EAS build.
 
 ## Check the installed app
 
@@ -106,11 +137,6 @@ not the app's need for its backend.
   membership and a provisioning profile containing those devices' UDIDs.
   An `.ipa` needs appropriate signing and provisioning for the receiving device;
   it cannot be installed on arbitrary iPhones like an Android APK.
-- Generated `ios/` files stay local. Keep lasting app configuration in
-  `app.json`; after changing native packages or config plugins, run
-  `npm run ios:prepare` again. Avoid `prebuild --clean` when you want to keep
-  local Xcode signing or scheme selections, because it deletes and regenerates
-  the native project.
 
 References: [Expo SDK 58 requirements](https://docs.expo.dev/versions/v58.0.0/),
 [Expo local compilation](https://docs.expo.dev/guides/local-app-development/),

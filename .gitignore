@@ -39,6 +39,5 @@ yarn-error.*
 
 example
 
-# generated native folders
-/ios
+# generated Android folder; the iOS Xcode project is versioned
 /android

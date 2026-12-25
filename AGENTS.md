@@ -33,6 +33,8 @@ Këto rrjedhin nga `HARTA.md`. Llogaritë, pagesat/biletat, komentet, bisedat/ko
 - Pas një hapi që punon, bëj commit.
 - Teksti i UI-së duhet të jetë në shqip.
 - Për navigimin përdor Expo Router dhe mbaji ekranet në `src/app/`; komponentët dhe logjika e përbashkët jashtë `src/app/`.
+- Projekti native në `ios/`, përfshirë `ios/MitroEvents.xcworkspace`, mbahet në Git që të hapet në Xcode në Mac; mos e largo ose mos e injoro. `Pods/`, build-et dhe cilësimet personale të Xcode mbeten të injoruara.
+- `npm start` dhe Expo Go vazhdojnë të përdoren për zhvillim. Skema e përbashkët e Xcode përdor `Release` për instalime të pavarura në iPhone; pas ndryshimeve native ose të config plugins, sinkronizo me `npm run ios:prepare` në Mac dhe bëj commit të ndryshimeve në `ios/`.
 - Para ndryshimeve në Expo/React Native, kontrollo versionin Expo dhe lexo dokumentacionin përkatës SDK 58: `https://docs.expo.dev/versions/v58.0.0/`.
 
 ## Statusi

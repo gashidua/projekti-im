@@ -89,19 +89,28 @@ You can start developing by editing the files inside the **src/app** directory. 
 
 ## Install on an iPhone with Xcode (without TestFlight)
 
-Follow the [Mac and Xcode setup guide](docs/ios-xcode.md) to generate the native
-iOS workspace, select your Apple signing team, and install MitroEvents directly
-on your iPhone. On the Mac, after installing the project dependencies and setting
-up the private Supabase environment, run:
+The native iOS project is included in this repository. In Xcode, choose
+**File > Open** and select **`ios/MitroEvents.xcworkspace`**. Keep the whole
+repository on the Mac because the native project builds the same app from
+`src/` and its assets. Expo Go remains available through `npm start`.
+
+Follow the [Mac and Xcode setup guide](docs/ios-xcode.md) for the first dependency
+setup, private Supabase environment, and Apple signing team. On a new Mac, run:
 
 ```bash
-npm run ios:prepare
+npm ci
+cd ios
+pod install
+cd ..
 npm run ios:xcode
 ```
 
-Use **Release** in Xcode's Run scheme to include the JavaScript bundle so the
-installed app opens without Expo Go or a running development server. A free
-Apple **Personal Team** supports testing on your own iPhone; its provisioning
+The shared Run scheme uses **Release** to include the current JavaScript bundle
+so the installed app opens without Expo Go or a running development server.
+For later UI and TypeScript changes, update the project on the Mac and build
+again in the same workspace. After changing native dependencies or config
+plugins, run `npm run ios:prepare` on the Mac and commit the updated native files.
+A free Apple **Personal Team** supports testing on your own iPhone; its provisioning
 expires after seven days and requires rebuilding and reinstalling.
 
 ## Get a fresh project
