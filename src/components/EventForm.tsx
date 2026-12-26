@@ -153,6 +153,7 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
           </View>
           <View onLayout={e => trackField('location', e.nativeEvent.layout.y)}><SmartLocationPicker
             accessibilityLabel="Vendi i eventit"
+            inlineResults
             label="Vendi"
             onChangeText={(value) => setDraft((current) => ({ ...current, vendi: value }))}
             onLocationSelected={setSelectedLocation}

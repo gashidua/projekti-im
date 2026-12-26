@@ -80,7 +80,6 @@ export async function searchMitrovicaLocations(query: string, signal?: AbortSign
   const params = new URLSearchParams({
     q: trimmedQuery,
     limit: '40',
-    lang: 'sq',
     bbox: '20.55,42.75,21.15,43.15',
   });
   const response = await fetch(`${geocoderUrl}?${params.toString()}`, { signal });

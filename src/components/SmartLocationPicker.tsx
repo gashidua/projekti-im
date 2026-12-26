@@ -14,9 +14,10 @@ type Props = {
   inputStyle?: StyleProp<TextStyle>;
   leadingIcon?: string;
   onInputFocus?: () => void;
+  inlineResults?: boolean;
 };
 
-export function SmartLocationPicker({ value, onChangeText, onLocationSelected, label, placeholder = 'Kërko lokacionin…', accessibilityLabel, containerStyle, inputStyle, leadingIcon, onInputFocus }: Props) {
+export function SmartLocationPicker({ value, onChangeText, onLocationSelected, label, placeholder = 'Kërko lokacionin…', accessibilityLabel, containerStyle, inputStyle, leadingIcon, onInputFocus, inlineResults = false }: Props) {
   const [suggestions, setSuggestions] = useState<SmartLocation[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -54,6 +55,7 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
   }, [value, focused, selected]);
 
   const changeText = (text: string) => {
+    setFocused(true);
     if (selected && text !== selected.label) {
       setSelected(null);
       onLocationSelected(null);
@@ -99,7 +101,7 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
         {value.length > 0 ? <Pressable accessibilityRole="button" accessibilityLabel="Pastro lokacionin" hitSlop={8} onPress={clearLocation} style={styles.clearButton}><Text style={styles.clearText}>×</Text></Pressable> : null}
       </View>
       {showDropdown ? (
-        <View style={styles.dropdown}>
+        <View style={[styles.dropdown, inlineResults && styles.inlineDropdown]}>
           {loading ? <View style={styles.statusRow}><ActivityIndicator size="small" color={palette.blue} /><Text style={styles.statusText}>Duke kërkuar lokacione…</Text></View> : null}
           {message ? <Text accessibilityLiveRegion="polite" style={styles.statusText}>{message}</Text> : null}
           {suggestions.length ? <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled style={styles.results}>
@@ -125,6 +127,7 @@ const styles = StyleSheet.create({
   clearButton: { width: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   clearText: { color: palette.muted, fontSize: 25, lineHeight: 28 },
   dropdown: { position: 'absolute', top: 55, left: 0, right: 0, maxHeight: 280, borderRadius: 12, borderWidth: 1, borderColor: palette.line, backgroundColor: '#191F16', boxShadow: '0 12px 28px rgba(0,0,0,0.42)', zIndex: 40, elevation: 12, overflow: 'hidden' },
+  inlineDropdown: { position: 'relative', top: 0, left: 0, right: 0, marginTop: 6 },
   results: { maxHeight: 235 },
   result: { paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.line },
   resultTitle: { color: palette.ink, fontFamily, fontSize: 14, fontWeight: '600' },
