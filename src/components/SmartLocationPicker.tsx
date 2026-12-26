@@ -118,7 +118,7 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, minWidth: 0, position: 'relative', zIndex: 1 },
+  root: { minWidth: 0, position: 'relative', zIndex: 1 },
   activeRoot: { zIndex: 30 },
   label: { color: palette.ink, fontFamily, fontSize: 13, fontWeight: '700', marginBottom: 7 },
   inputRow: { minHeight: 50, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: palette.line, borderRadius: 12, backgroundColor: '#111610' },
