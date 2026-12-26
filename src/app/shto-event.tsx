@@ -41,7 +41,7 @@ export default function ShtoEvent() {
     return () => { active = false; };
   }, [id]);
   return <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 850, alignSelf: 'center', padding: 16, gap: 14, paddingBottom: 48 }}>
+    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={{ flexGrow: 1, width: '100%', maxWidth: 850, alignSelf: 'center', padding: 16, gap: 14, paddingBottom: 48 }}>
     <Text style={ui.eyebrow}>{id ? 'PËRDITËSO PUBLIKIMIN' : 'NDAJE ME QYTETIN'}</Text>
     <Text style={ui.title}>{id ? 'Ndrysho eventin' : 'Shto event'}</Text>
     {loading ? <ActivityIndicator color={palette.blue} /> : message ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>{message}</Text><Action onPress={() => router.push('/hyrja')}>Hyr në llogari</Action></View> : <View onLayout={e => { formTop.current = e.nativeEvent.layout.y; }}><EventForm event={event} onFieldFocus={y => { fieldTop.current = y; revealField(); }} onSaved={() => { if (id) router.replace('/eventet-e-mia' as never); }} /></View>}

@@ -49,6 +49,7 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
       vendi: draft.vendi.trim(),
       pershkrimi: draft.pershkrimi.trim(),
     };
+    if (!payload.foto_url && !event?.foto_url) delete payload.foto_url;
     const keepsExistingLocation = Boolean(event && payload.vendi === event.vendi);
     const hasValidLocation = keepsExistingLocation || selectedLocation?.label === payload.vendi;
     payload.latitude = keepsExistingLocation ? event?.latitude ?? null : selectedLocation?.latitude ?? null;
@@ -92,6 +93,10 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
         : await supabase.from("eventet").insert(payload);
 
       if (insertError) {
+        if (insertError.code === 'PGRST204' && /foto_(url|utl)/i.test(insertError.message)) {
+          setFormMessage('Fusha e fotos mungon në databazë. Për ruajtjen e fotos, ekzekuto supabase/event_photo.sql në Supabase SQL Editor.');
+          return;
+        }
         setFormMessage(`Nuk u ruajt eventi: ${insertError.message}`);
         return;
       }

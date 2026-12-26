@@ -104,7 +104,7 @@ export function SmartLocationPicker({ value, onChangeText, onLocationSelected, l
         <View style={[styles.dropdown, inlineResults && styles.inlineDropdown]}>
           {loading ? <View style={styles.statusRow}><ActivityIndicator size="small" color={palette.blue} /><Text style={styles.statusText}>Duke kërkuar lokacione…</Text></View> : null}
           {message ? <Text accessibilityLiveRegion="polite" style={styles.statusText}>{message}</Text> : null}
-          {suggestions.length ? <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled style={styles.results}>
+          {suggestions.length ? <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="none" nestedScrollEnabled style={styles.results}>
             {suggestions.map((location) => <Pressable key={`${location.latitude}:${location.longitude}`} accessibilityRole="button" onPress={() => chooseLocation(location)} style={styles.result}>
               <Text style={styles.resultTitle}>{location.label}</Text>
               <Text style={styles.resultHint}>Mitrovicë, Kosovë</Text>

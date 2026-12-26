@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, Stack } from "expo-router";
 import * as Linking from "expo-linking";
+import { SymbolView } from "expo-symbols";
 import type { User } from "@supabase/supabase-js";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Action, FadeIn, fontFamily, gradients, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 
@@ -11,6 +12,7 @@ const privacyPolicyUrl = "https://gashidua.github.io/projekti-im/privatesia.html
 export default function Hyrja() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -49,6 +51,7 @@ export default function Hyrja() {
         return;
       }
       setPassword("");
+      setShowPassword(false);
       setUser(data.session?.user ?? null);
       if (register && !data.session) setMessage("Kontrollo email-in për konfirmim, pastaj hyr këtu.");
     } catch {
@@ -119,7 +122,12 @@ export default function Hyrja() {
           <Text style={styles.fieldLabel}>Email-i</Text>
           <TextInput accessibilityLabel="Email-i" placeholder="ti@shembull.com" placeholderTextColor={palette.muted} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" value={email} onChangeText={setEmail} editable={!busy} style={styles.input} />
           <Text style={styles.fieldLabel}>Fjalëkalimi</Text>
-          <TextInput accessibilityLabel="Fjalëkalimi" placeholder="Fjalëkalimi" secureTextEntry autoCapitalize="none" autoCorrect={false} value={password} onChangeText={setPassword} editable={!busy} style={styles.input} />
+          <View style={styles.passwordField}>
+            <TextInput accessibilityLabel="Fjalëkalimi" placeholder="Fjalëkalimi" placeholderTextColor={palette.muted} secureTextEntry={!showPassword} autoCapitalize="none" autoCorrect={false} value={password} onChangeText={setPassword} editable={!busy} style={styles.passwordInput} />
+            <Pressable accessibilityRole="button" accessibilityLabel={showPassword ? 'Fshih fjalëkalimin' : 'Shfaq fjalëkalimin'} accessibilityState={{ selected: showPassword }} onPress={() => setShowPassword(value => !value)} style={styles.passwordToggle}>
+              <SymbolView name={{ ios: showPassword ? 'eye.slash' : 'eye', android: showPassword ? 'visibility_off' : 'visibility', web: showPassword ? 'visibility_off' : 'visibility' }} tintColor={palette.muted} size={22} />
+            </Pressable>
+          </View>
           <Action icon="arrow" disabled={busy || !supabase} onPress={() => void authenticate(false)}>{busy ? "Duke pritur…" : "Hyr"}</Action>
           <Action secondary icon="user" disabled={busy || !supabase} onPress={() => void authenticate(true)}>Krijo llogari</Action>
         </>}
@@ -142,5 +150,8 @@ const styles = StyleSheet.create({
   text: { fontFamily, fontSize: 16, color: "#A6AA9D", lineHeight: 24 },
   email: { fontFamily, fontSize: 20, fontWeight: "600", color: "#F5F5F0" },
   input: { ...ui.input },
+  passwordField: { ...ui.input, flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingRight: 4 },
+  passwordInput: { flex: 1, minWidth: 0, color: palette.ink, fontFamily, fontSize: 15, paddingVertical: 12 },
+  passwordToggle: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   link: { color: "#8FA653", fontFamily, fontSize: 17, paddingVertical: 12 },
 });

@@ -53,14 +53,14 @@ export default function Index() {
   const reset = () => { setCategory(null); setDate(''); setTime(''); setComingSoon(false); setLocation(''); setLocationQuery(''); setDescending(false); };
   const openEvent = (e: Event) => router.push({ pathname: '/event/[id]', params: { id: String(e.id) } });
   return <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={compact && s.compactPage} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadEvents(); }} />}>
+    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={compact && s.compactPage} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadEvents(); }} />}>
       <View style={[ui.container, compact && s.compactContainer]} onLayout={e => { containerY.current = e.nativeEvent.layout.y; }}>
         <FadeIn><View style={[s.hero, { minHeight: compact ? 0 : 425, padding: compact ? 20 : width < 1050 ? 32 : 46, flexDirection: compact ? 'column' : 'row' }]}>
           <View style={s.heroGlow} /><View style={[s.heroCopy, { width: compact ? '100%' : '53%', flexShrink: 1 }]}>
             <View style={s.cityTag}><View style={s.dot} /><Text style={s.cityText}>QYTETI YT. MOMENTET E TUA.</Text></View>
             <Text style={[s.heroTitle, { fontFamily, fontSize: width < 360 ? 32 : compact ? 36 : width < 1050 ? 44 : 62, lineHeight: width < 360 ? 39 : compact ? 43 : width < 1050 ? 52 : 68 }]}>Dil nga rutina.{'\n'}<Text style={{ color: '#B3A66A' }}>Jeto Mitrovicën.</Text></Text>
             <Text style={s.heroBody}>Nga ritmi i muzikës te emocionet e tribunës. Zbulo çfarë po ndodh dhe gjej planin tënd të radhës.</Text>
-            <Action onPress={explore} icon="arrow" style={{ alignSelf: 'flex-start', backgroundImage: gradients.warm }}>Eksploro eventet</Action>
+            <Action onPress={() => router.push('/eventet')} icon="arrow" style={{ alignSelf: 'flex-start', backgroundImage: gradients.warm }}>Eksploro eventet</Action>
             <View style={s.meta}><Icon name="pin" color="#8FA653" size={16} /><Text style={{ color: '#A6AA9D', fontFamily, fontSize: 12, flexShrink: 1 }}>Mitrovicë, Kosovë  •  Një qytet, shumë përvoja</Text></View>
           </View>
           <View style={[s.heroVisual, compact && { flex: 0, marginLeft: 0, marginTop: 28, width: '100%' }]}><View style={[s.heroPhoto, compact && { transform: [{ rotate: '0deg' }] }]}><EventArtwork event={events[0]} hero height={compact ? 220 : 360} /><View style={s.glass}><Text style={s.glassLabel}>{events[0] ? 'I RADHËS NË QYTET' : 'ZBULO QYTETIN'}</Text><Text numberOfLines={2} style={s.glassTitle}>{events[0]?.titulli || 'Përvoja që ia vlejnë'}</Text>{events[0] && <Text style={s.glassDate}>{events[0].data} · {events[0].ora.slice(0, 5)}</Text>}</View></View>{!compact && <View style={s.floatingTag}><Icon name="calendar" color={palette.violet} /><Text style={{ color: '#F5F5F0', fontFamily, fontSize: 11, fontWeight: '700' }}>Momenti yt i radhës</Text></View>}</View>
