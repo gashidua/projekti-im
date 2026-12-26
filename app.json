@@ -15,7 +15,7 @@
       "package": "com.mitroevents.app",
       "versionCode": 3,
       "adaptiveIcon": {
-        "backgroundColor": "#080907",
+        "backgroundColor": "#080b09",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false

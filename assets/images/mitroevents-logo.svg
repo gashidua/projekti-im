@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">MitroEvents</title>
+  <desc id="desc">Logo me Përmendoren e Mitrovicës, urën mbi liqen dhe Xhaminë Isabeg.</desc>
+  <rect width="512" height="512" rx="112" fill="#080b09"/>
+  <rect x="19" y="19" width="474" height="474" rx="94" fill="none" stroke="#39864c" stroke-width="3"/>
+  <g fill="#62bd68">
+    <!-- Përmendorja: two tapered supports and the sculptural top -->
+    <path d="M204 148 217 153 235 321 214 321Z M294 153 307 148 298 321 277 321Z"/>
+    <path d="M192 132 Q255 145 320 132 L315 151 Q255 169 197 151Z"/>
+    <!-- Xhamia Isabeg: dome, finial and minaret -->
+    <path d="M332 285 Q333 258 363 243 Q393 258 394 285Z M334 288 H393 V320 H334Z"/>
+    <path d="M405 320 V222 H400 V215 H405 V202 L411 183 417 202 V215 H422 V222 H417 V320Z"/>
+    <path d="M361 244 V236 H365 V244Z"/>
+  </g>
+  <g fill="none" stroke="#51b86a" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Ura and its arches -->
+    <path d="M70 292 H194 M76 301 H192 M80 320 Q99 291 118 320 Q137 291 156 320 Q174 291 192 320" stroke-width="8"/>
+    <path d="M68 344 Q113 331 159 344 T250 344 T341 344 T444 344 M91 367 Q132 357 173 367 T255 367 T337 367 T419 367" stroke-width="8"/>
+  </g>
+  <path d="M350 319 V304 Q356 294 362 304 V319Z" fill="#080b09"/>
+</svg>
