@@ -1,20 +1,24 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { usePathname, router } from 'expo-router';
 import { fontFamily, Icon } from '@/components/design';
+import { useAccount } from '@/lib/account';
 
 const links = [
-  { href: '/', label: 'Ballina', icon: 'home' }, { href: '/eventet', label: 'Eventet', icon: 'calendar' },
-  { href: '/shto-event', label: 'Shto event', icon: 'plus' }, { href: '/eventet-e-mia', label: 'Eventet e mia', icon: 'user' },
-  { href: '/profili', label: 'Profili', icon: 'user' },
+  { href: '/', label: 'Ballina', icon: 'home', adminOnly: false },
+  { href: '/eventet', label: 'Eventet', icon: 'calendar', adminOnly: false },
+  { href: '/shto-event', label: 'Shto event', icon: 'plus', adminOnly: true },
+  { href: '/eventet-e-mia', label: 'Eventet e mia', icon: 'user', adminOnly: true },
+  { href: '/profili', label: 'Profili', icon: 'user', adminOnly: false },
 ] as const;
 
 export function AppNavigation() {
   const pathname = usePathname();
+  const { isAdmin } = useAccount();
   const { width } = useWindowDimensions();
   return <View style={styles.shell}><View style={[styles.inner, width < 620 && styles.mobile]}>
     <Pressable accessibilityRole="link" accessibilityLabel="MitroEvents, Ballina" onPress={() => router.push('/')} style={styles.brandWrap}><Image source={require('@/assets/images/mitroevents-logo.jpg')} resizeMode="contain" style={styles.mark} /><Text style={styles.brand}>Mitro<Text style={{ color: '#B3A66A' }}>Events.</Text></Text></Pressable>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.links}>
-      {links.map(link => {
+      {links.filter(link => !link.adminOnly || isAdmin).map(link => {
         const active = link.href === '/' ? pathname === '/' : pathname === link.href || (link.href === '/shto-event' && pathname.startsWith('/shto-event'));
         return <Pressable key={link.href} accessibilityRole="link" accessibilityState={{ selected: active }} onPress={() => router.push(link.href as never)} style={[styles.link, active && styles.active]}><Icon name={link.icon} color={active ? '#B3A66A' : '#A6AA9D'} size={17} /><Text style={[styles.label, active && styles.activeLabel]}>{link.label}</Text></Pressable>;
       })}

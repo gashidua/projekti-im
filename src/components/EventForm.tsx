@@ -87,9 +87,9 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const ownerId = sessionData.session?.user.id;
-      if (event && !ownerId) { setFormMessage('Hyr në llogari për ta ndryshuar eventin.'); return; }
+      if (!ownerId) { setFormMessage('Hyr me llogarinë e administratorit për të ruajtur eventin.'); return; }
       const { error: insertError } = event
-        ? await supabase.from("eventet").update(payload).eq('id', event.id).eq('pronari_id', ownerId!)
+        ? await supabase.from("eventet").update(payload).eq('id', event.id).eq('pronari_id', ownerId).select('id').single()
         : await supabase.from("eventet").insert(payload);
 
       if (insertError) {
