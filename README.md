@@ -87,6 +87,32 @@ See the [Expo connection guide](https://docs.expo.dev/get-started/start-developi
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Administrator and client accounts
+
+1. In the Supabase dashboard, copy the User ID of each existing administrator from **Authentication → Users**. Set the admin role in the SQL Editor for each of those accounts, replacing `ADMIN_USER_UUID` with its User ID.
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+   where id = 'ADMIN_USER_UUID'::uuid;
+   ```
+
+2. Run [event_admin_roles.sql](supabase/event_admin_roles.sql) in the SQL Editor after `j6_pronari.sql` and `event_crud.sql`. Administrators can publish events and edit or delete the events they own.
+3. Deploy the `create-client` Edge Function from this checkout using the [Supabase CLI](https://supabase.com/docs/guides/functions/deploy).
+
+   ```bash
+   supabase functions deploy create-client --project-ref YOUR_PROJECT_REF
+   ```
+
+4. In Supabase Auth, enable email sign-up and set the Site URL for confirmation links. Set up custom SMTP to deliver confirmations to clients. Enable **Require current password when changing password** so Supabase also enforces verification for direct Auth requests. [Supabase email sign-up](https://supabase.com/docs/guides/auth/passwords), [SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp), [password settings](https://supabase.com/docs/guides/auth/password-security).
+
+### Test on a phone
+
+1. Run `npm start`, scan the QR code with Expo Go, and sign in again with an administrator account so it loads the updated role. Publish a future event from **Shto event** and find it in **Eventet e mia**.
+2. Open **Profili → Shto klient** in your test project and create `klient.demo1@example.com` and `klient.demo2@example.com` with different temporary passwords. Sign in with each one and open the new event from **Eventet**.
+3. Open **Profili → Ndrysho fjalëkalimin**. Try a wrong current password, then try the correct one with matching new passwords. Sign out and sign back in with the new password.
+4. In **Profili → Hyr ose krijo llogari → Krijo llogari**, use a separate email you can receive. Open Supabase's confirmation link if requested and return to the app to sign in as a client.
+
 ## Install on an iPhone with Xcode (without TestFlight)
 
 The native iOS project is included in this repository. In Xcode, choose

@@ -19,7 +19,8 @@ export function AppNavigation() {
     <Pressable accessibilityRole="link" accessibilityLabel="MitroEvents, Ballina" onPress={() => router.push('/')} style={styles.brandWrap}><Image source={require('@/assets/images/mitroevents-logo.jpg')} resizeMode="contain" style={styles.mark} /><Text style={styles.brand}>Mitro<Text style={{ color: '#B3A66A' }}>Events.</Text></Text></Pressable>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.links}>
       {links.filter(link => !link.adminOnly || isAdmin).map(link => {
-        const active = link.href === '/' ? pathname === '/' : pathname === link.href || (link.href === '/shto-event' && pathname.startsWith('/shto-event'));
+        const profileActive = link.href === '/profili' && (pathname === '/hyrja' || pathname === '/shto-klient');
+        const active = pathname === link.href || profileActive || (link.href === '/shto-event' && pathname.startsWith('/shto-event'));
         return <Pressable key={link.href} accessibilityRole="link" accessibilityState={{ selected: active }} onPress={() => router.push(link.href as never)} style={[styles.link, active && styles.active]}><Icon name={link.icon} color={active ? '#B3A66A' : '#A6AA9D'} size={17} /><Text style={[styles.label, active && styles.activeLabel]}>{link.label}</Text></Pressable>;
       })}
     </ScrollView>

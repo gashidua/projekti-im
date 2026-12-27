@@ -15,6 +15,7 @@ export default function RootLayout() {
       <Stack.Screen name="eventet-e-mia" options={{ title: "Eventet e mia", headerShown: false }} />
       <Stack.Screen name="shto-event" options={{ title: "Shto event", headerShown: false }} />
       <Stack.Screen name="profili" options={{ title: "Profili", headerShown: false }} />
+      <Stack.Screen name="shto-klient" options={{ title: "Shto klient", headerShown: false }} />
     </Stack>
   </SafeAreaView></AccountProvider>;
 }

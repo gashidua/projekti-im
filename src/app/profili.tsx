@@ -91,6 +91,7 @@ function ProfileAccount({ user, isAdmin }: { user: User; isAdmin: boolean }) {
       {message ? <Text accessibilityLiveRegion="polite" style={ui.body}>{message}</Text> : null}
       {user.email && <Action secondary disabled={disabled} onPress={() => { setMessage(''); setEditing(true); }}>Ndrysho fjalëkalimin</Action>}
       {isAdmin && <Action secondary disabled={disabled} onPress={() => router.push('/eventet-e-mia' as never)}>Shiko eventet e mia</Action>}
+      {isAdmin && <Action secondary icon="plus" disabled={disabled} onPress={() => router.push('/shto-klient' as never)}>Shto klient</Action>}
       <Action secondary disabled={disabled} onPress={() => router.push('/hyrja')}>Cilësimet dhe fshirja e llogarisë</Action>
       <Action disabled={disabled} onPress={() => void signOut()}>{busy === 'logout' ? 'Duke dalë…' : 'Dil nga llogaria'}</Action>
     </>}
