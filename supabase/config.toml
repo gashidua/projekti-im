@@ -1,2 +1,5 @@
 [functions.delete-account]
 verify_jwt = false
+
+[functions.create-client]
+verify_jwt = true

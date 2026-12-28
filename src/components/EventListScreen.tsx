@@ -34,7 +34,7 @@ export function EventListScreen({ mine = false }: { mine?: boolean }) {
   const visible = events.filter(e => (!category || e.kategoria === category) && `${e.titulli} ${e.vendi}`.toLocaleLowerCase('sq').includes(search.trim().toLocaleLowerCase('sq')) && (!locationTerm || e.vendi.toLocaleLowerCase('sq').includes(locationTerm)));
   async function removeEvent(event: Event) {
     if (!supabase || !userId) return;
-    const { error: deleteError } = await supabase.from('eventet').delete().eq('id', event.id).eq('pronari_id', userId);
+    const { error: deleteError } = await supabase.from('eventet').delete().eq('id', event.id).eq('pronari_id', userId).select('id').single();
     if (deleteError) { setError('Eventi nuk u fshi. Provo përsëri.'); return; }
     setEvents(current => current.filter(item => item.id !== event.id));
   }

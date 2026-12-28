@@ -3,11 +3,18 @@ import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Event } from '@/types/event';
 import { EventForm } from '@/components/EventForm';
+import { AdminOnly } from '@/components/AdminOnly';
 import { Action, palette, ui } from '@/components/design';
+import { useAccount } from '@/lib/account';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
 
 export default function ShtoEvent() {
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { user } = useAccount();
+  return <AdminOnly><EventEditor key={`${user?.id}/${id ?? ''}`} id={id} /></AdminOnly>;
+}
+
+function EventEditor({ id }: { id?: string }) {
   const [event, setEvent] = useState<Event | undefined>();
   const [loading, setLoading] = useState(Boolean(id));
   const [message, setMessage] = useState('');

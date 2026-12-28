@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import type { User } from '@supabase/supabase-js';
+import { useAccount } from '@/lib/account';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event, type EventCategory } from '@/types/event';
 import { Action, Badge, categories, fontFamily, gradients, MotionPressable, EventArtwork, FadeIn, Icon, palette, Skeletons, ui } from '@/components/design';
@@ -18,13 +18,12 @@ export default function Index() {
   const containerY = useRef(0);
   const resultsY = useRef(0);
   const [events, setEvents] = useState<Event[]>([]);
-  const [user, setUser] = useState<User | null>(null);
+  const { isAdmin } = useAccount();
   const [loading, setLoading] = useState(true), [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [location, setLocation] = useState(''), [locationQuery, setLocationQuery] = useState(''), [date, setDate] = useState(''), [time, setTime] = useState('');
   const [category, setCategory] = useState<EventCategory | null>(null);
   const [descending, setDescending] = useState(false), [comingSoon, setComingSoon] = useState(false), [notifications, setNotifications] = useState(false);
-  const mine = false;
   const loadEvents = useCallback(async () => {
     if (!supabase) { setError(supabaseConfigError); setLoading(false); setRefreshing(false); return; }
     setError(null);
@@ -41,14 +40,7 @@ export default function Index() {
     const timer = setInterval(() => void loadEvents(), 30_000);
     return () => clearInterval(timer);
   }, [loadEvents]);
-  useEffect(() => {
-    if (!supabase) return;
-    let active = true;
-    void supabase.auth.getSession().then(({ data }) => { if (active) setUser(data.session?.user ?? null); }).catch(() => {});
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); });
-    return () => { active = false; data.subscription.unsubscribe(); };
-  }, [loadEvents]);
-  const visible = filterEvents(events, { search: '', location, date, time, comingSoon, category, descending, mine, userId: user?.id });
+  const visible = filterEvents(events, { search: '', location, date, time, comingSoon, category, descending, mine: false });
   const explore = () => scroll.current?.scrollTo({ y: containerY.current + resultsY.current, animated: true });
   const reset = () => { setCategory(null); setDate(''); setTime(''); setComingSoon(false); setLocation(''); setLocationQuery(''); setDescending(false); };
   const openEvent = (e: Event) => router.push({ pathname: '/event/[id]', params: { id: String(e.id) } });
@@ -68,7 +60,7 @@ export default function Index() {
         <View style={s.sectionHead}><View style={{ gap: 8 }}><Text style={ui.eyebrow}>NDIQ INTERESAT E TUA</Text><Text style={s.sectionTitle}>Çfarë të frymëzon?</Text></View><Text style={s.smallNote}>5 kategori për të eksploruar</Text></View>
         <View style={s.categoryGrid}>{eventCategories.map(name => <CategoryTile key={name} name={name} count={events.filter(e => e.kategoria === name).length} selected={category === name} onPress={() => { setCategory(category === name ? null : name); explore(); }} />)}</View>
         <View onLayout={e => { resultsY.current = e.nativeEvent.layout.y; }} style={{ gap: 22 }}>
-          <View style={s.sectionHead}><View style={{ gap: 8 }}><Text style={ui.eyebrow}>PLANI YT FILLON KËTU</Text><Text style={s.sectionTitle}>{mine ? 'Eventet e mia' : 'Në horizont'}</Text><Text style={ui.body}>{mine ? 'Eventet e ardhshme që ke publikuar.' : 'Zbulo eventet e ardhshme në Mitrovicë.'}</Text></View><Action secondary icon="plus" onPress={() => router.push('/shto-event' as never)}>Shto event</Action></View>
+          <View style={s.sectionHead}><View style={{ gap: 8 }}><Text style={ui.eyebrow}>PLANI YT FILLON KËTU</Text><Text style={s.sectionTitle}>Në horizont</Text><Text style={ui.body}>Zbulo eventet e ardhshme në Mitrovicë.</Text></View>{isAdmin && <Action secondary icon="plus" onPress={() => router.push('/shto-event' as never)}>Shto event</Action>}</View>
           <View style={[s.filters, compact && s.compactFilters]}><View style={s.filterHeading}><Icon name="filter" color={palette.blue} /><Text style={{ flex: 1, color: palette.ink, fontWeight: '700' }}>Filtro eventet</Text><Pressable accessibilityRole="button" onPress={reset}><Text style={{ color: palette.blue, fontFamily, fontSize: 12 }}>Pastro filtrat</Text></Pressable></View>
             <View style={[s.filterRow, compact && s.compactFilterRow]}>
               <View style={[s.filterField, compact && s.compactFilterField]}><DatePickerField label="DATA E EVENTIT" value={date} onChange={value => { setDate(value); setComingSoon(false); }} /></View>
@@ -83,7 +75,7 @@ export default function Index() {
             <ScrollView horizontal style={s.filterChipScroll} contentContainerStyle={s.filterChips} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">{[null, ...eventCategories].map(name => <Pressable key={name || 'all'} accessibilityRole="button" accessibilityState={{ selected: category === name }} onPress={() => setCategory(name)} style={[s.chip, category === name && s.comingSoonChip]}><Text style={{ fontFamily, fontSize: 12, fontWeight: '600', color: category === name ? '#F5F5F0' : '#A6AA9D' }}>{name || 'Të gjitha'}</Text></Pressable>)}</ScrollView>
           </View>
           <Text accessibilityLiveRegion="polite" style={s.smallNote}>{loading ? 'Duke gjetur eventet…' : `${visible.length} evente të gjetura`}</Text>
-          {loading ? <Skeletons /> : error ? <View style={[ui.panel, s.errorPanel]}><Text style={s.errorTitle}>Nuk u lexuan eventet</Text><Text selectable style={s.errorMessage}>{error}</Text><Action style={s.errorAction} onPress={() => { setLoading(true); void loadEvents(); }}>Provo përsëri</Action></View> : mine && !user ? <View style={[ui.panel, { gap: 16 }]}><Text style={s.sectionTitle}>Hap hapësirën tënde</Text><Text style={ui.body}>Hyr në llogari për të parë eventet që ke publikuar.</Text><Action onPress={() => router.push('/hyrja')}>Hyr në llogari</Action></View> : !visible.length ? <View style={[ui.panel, { gap: 16 }]}><Icon name="calendar" size={36} color={palette.violet} /><Text style={s.sectionTitle}>{comingSoon ? 'S’ka evente të planifikuara së shpejti' : 'Ende asnjë event këtu'}</Text><Text style={ui.body}>{comingSoon ? 'Kur të shtohen evente të ardhshme, do t’i shohësh këtu sipas radhës.' : mine ? 'Eventet që publikon do të shfaqen këtu. Eventet ekzistuese pa pronar nuk shfaqen në këtë listë.' : 'Provo një kërkim tjetër ose pastro filtrat.'}</Text><Action secondary onPress={reset}>Pastro filtrat</Action></View> : <View style={s.eventGrid}>{visible.map(event => <View key={event.id} style={{ width: columns === 3 ? '31.9%' : columns === 2 ? '48.5%' : '100%' }}><EventCard event={event} onPress={() => openEvent(event)} /></View>)}</View>}
+          {loading ? <Skeletons /> : error ? <View style={[ui.panel, s.errorPanel]}><Text style={s.errorTitle}>Nuk u lexuan eventet</Text><Text selectable style={s.errorMessage}>{error}</Text><Action style={s.errorAction} onPress={() => { setLoading(true); void loadEvents(); }}>Provo përsëri</Action></View> : !visible.length ? <View style={[ui.panel, { gap: 16 }]}><Icon name="calendar" size={36} color={palette.violet} /><Text style={s.sectionTitle}>{comingSoon ? 'S’ka evente të planifikuara së shpejti' : 'Ende asnjë event këtu'}</Text><Text style={ui.body}>{comingSoon ? 'Kur të shtohen evente të ardhshme, do t’i shohësh këtu sipas radhës.' : 'Provo një kërkim tjetër ose pastro filtrat.'}</Text><Action secondary onPress={reset}>Pastro filtrat</Action></View> : <View style={s.eventGrid}>{visible.map(event => <View key={event.id} style={{ width: columns === 3 ? '31.9%' : columns === 2 ? '48.5%' : '100%' }}><EventCard event={event} onPress={() => openEvent(event)} /></View>)}</View>}
         </View>
         <View style={[s.footer, compact && s.compactFooter]}><Text style={s.logoText}>Mitro<Text style={{ color: palette.blue }}>Events.</Text></Text><Text style={s.smallNote}>Qyteti është më i bukur kur e përjetojmë bashkë.</Text><Text style={s.smallNote}>Mitrovicë, Kosovë</Text></View>
       </View>
