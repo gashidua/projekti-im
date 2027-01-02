@@ -11,6 +11,7 @@ import { FavoriteButton } from '@/components/FavoriteButton';
 
 export function EventListScreen({ mine = false, saved = false }: { mine?: boolean; saved?: boolean }) {
   const publicEvents = useActiveEvents(!mine && !saved);
+  const refreshPublic = publicEvents.refresh;
   const favorites = useFavorites();
   const [myEvents, setEvents] = useState<Event[]>([]), [search, setSearch] = useState(''), [locationQuery, setLocationQuery] = useState(''), [location, setLocation] = useState(''), [category, setCategory] = useState<EventCategory | null>(null);
   const [myLoading, setLoading] = useState(true), [myError, setError] = useState(''), [userId, setUserId] = useState<string | null>(null);
@@ -20,7 +21,7 @@ export function EventListScreen({ mine = false, saved = false }: { mine?: boolea
   const { width } = useWindowDimensions();
   const columns = width > 1000 ? 3 : width > 680 ? 2 : 1;
   const load = useCallback(async () => {
-    if (!mine) { if (!saved) await publicEvents.refresh(); return; }
+    if (!mine) { if (!saved) await refreshPublic(); return; }
     if (!supabase) { setError(supabaseConfigError ?? 'Supabase nuk është konfiguruar.'); setLoading(false); return; }
     setLoading(true); setError('');
     try {
@@ -34,7 +35,7 @@ export function EventListScreen({ mine = false, saved = false }: { mine?: boolea
       }
     } catch (e) { setError(e instanceof Error ? e.message : 'Nuk u lexuan eventet.'); }
     finally { setLoading(false); }
-  }, [mine, saved, publicEvents.refresh]);
+  }, [mine, saved, refreshPublic]);
   useFocusEffect(useCallback(() => { if (mine) void load(); }, [load, mine]));
   const locationTerm = location.split(',')[0].trim().toLocaleLowerCase('sq');
   const visible = events.filter(e => (!category || e.kategoria === category) && `${e.titulli} ${e.vendi}`.toLocaleLowerCase('sq').includes(search.trim().toLocaleLowerCase('sq')) && (!locationTerm || e.vendi.toLocaleLowerCase('sq').includes(locationTerm)));

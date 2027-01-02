@@ -34,7 +34,11 @@ export async function readCachedEvents(): Promise<Event[] | null> {
 }
 
 export async function cacheEvent(event: Event) {
-  await AsyncStorage.setItem(eventKey(event.id), JSON.stringify(event));
+  // The active-events RPC omits photos. Keep a previously loaded detail photo.
+  const hasPhotoFields = 'foto_url' in event || 'imazhi_url' in event || 'image_url' in event;
+  const previous = hasPhotoFields ? null : await readCachedEvent(event.id);
+  const photo = previous?.foto_url || previous?.imazhi_url || previous?.image_url;
+  await AsyncStorage.setItem(eventKey(event.id), JSON.stringify(photo ? { ...event, foto_url: photo } : event));
 }
 
 export async function cacheActiveEvents(events: Event[]) {

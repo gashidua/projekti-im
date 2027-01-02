@@ -6,6 +6,7 @@ import { supabase, supabaseConfigError } from "@/lib/supabase";
 import { cacheEvent, readCachedEvent } from "@/lib/event-storage";
 import type { Event } from "@/types/event";
 import { FavoriteButton } from "@/components/FavoriteButton";
+import { useFavorites } from "@/lib/favorites";
 
 export default function EventDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -13,11 +14,14 @@ export default function EventDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
+  const [archived, setArchived] = useState(false);
+  const { ids, ready } = useFavorites();
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
     setError(null);
     setOffline(false);
+    setArchived(false);
     let cached: Event | null = null;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10_000);
@@ -28,8 +32,13 @@ export default function EventDetails() {
       const { data, error: queryError } = await supabase.from('eventet').select('*').eq('id', Number(id)).abortSignal(controller.signal).maybeSingle();
       if (queryError) throw queryError;
       if (!data) {
-        setError("Ky event nuk u gjet.");
-        setEvent(null);
+        if (cached && ids.includes(Number(id))) {
+          setEvent(cached);
+          setArchived(true);
+        } else {
+          setError("Ky event nuk u gjet.");
+          setEvent(null);
+        }
       } else {
         setEvent(data as Event);
         try { await cacheEvent(data as Event); } catch { /* Details remain available in this session. */ }
@@ -46,12 +55,13 @@ export default function EventDetails() {
       clearTimeout(timeout);
       setLoading(false);
     }
-  }, [id]);
+  }, [id, ids]);
 
   useEffect(() => {
+    if (!ready) return;
     const timer = setTimeout(() => void loadEvent(), 0);
     return () => clearTimeout(timer);
-  }, [loadEvent]);
+  }, [loadEvent, ready]);
 
   return (
     <ScrollView style={ui.page} contentContainerStyle={styles.screen}>
@@ -74,6 +84,7 @@ export default function EventDetails() {
       ) : event ? (
         <FadeIn><View style={styles.art}><EventArtwork event={event} hero /></View><View style={styles.card}>
           {offline && <Text style={styles.body}>Pa lidhje. Po shfaqen detajet e ruajtura në pajisje.</Text>}
+          {archived && <Text style={styles.body}>Ky event nuk gjendet më në listën publike. Po shfaqet kopja e ruajtur.</Text>}
           {event.status ? <Text style={[styles.status, event.status === "Po luhet tani" && styles.liveStatus]}>{event.status}</Text> : null}
           <Badge category={event.kategoria} />
           <Text style={styles.title}>{event.titulli}</Text>
