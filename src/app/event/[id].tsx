@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { LocalizedText as Text, LocalizedPressable as Pressable } from '@/components/LocalizedUI';
 import { Badge, EventArtwork, FadeIn, fontFamily, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 import { cacheEvent, readCachedEvent } from "@/lib/event-storage";
 import type { Event } from "@/types/event";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { useFavorites } from "@/lib/favorites";
+import { useLanguage } from "@/lib/language";
+import { eventText } from "@/lib/event-text";
 
 export default function EventDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,6 +19,7 @@ export default function EventDetails() {
   const [offline, setOffline] = useState(false);
   const [archived, setArchived] = useState(false);
   const { ids, ready } = useFavorites();
+  const { language } = useLanguage();
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
@@ -87,12 +91,12 @@ export default function EventDetails() {
           {archived && <Text style={styles.body}>Ky event nuk gjendet më në listën publike. Po shfaqet kopja e ruajtur.</Text>}
           {event.status ? <Text style={[styles.status, event.status === "Po luhet tani" && styles.liveStatus]}>{event.status}</Text> : null}
           <Badge category={event.kategoria} />
-          <Text style={styles.title}>{event.titulli}</Text>
+          <Text raw style={styles.title}>{eventText(event, language).title}</Text>
           <FavoriteButton event={event} />
           <View style={styles.detailRow}>
             <View style={styles.detailHeading}><Icon name="calendar" color={palette.violet} /><Text style={styles.label}>Data</Text></View>
             <Text style={styles.body}>
-              {new Date(`${event.data}T00:00:00`).toLocaleDateString("sq-XK", {
+              {new Date(`${event.data}T00:00:00`).toLocaleDateString(language === "sq" ? "sq-XK" : "en-GB", {
                 day: "numeric",
                 month: "long",
                 year: "numeric",
@@ -113,7 +117,8 @@ export default function EventDetails() {
           </View>
           <View style={styles.detailRow}>
             <Text style={styles.label}>Përshkrimi</Text>
-            <Text style={styles.body}>{event.pershkrimi}</Text>
+            <Text raw style={styles.body}>{eventText(event, language).description}</Text>
+            {eventText(event, language).missingDescription && <Text style={styles.body}>Përshkrimi në anglisht nuk është ende i disponueshëm.</Text>}
           </View>
         </View></FadeIn>
       ) : null}

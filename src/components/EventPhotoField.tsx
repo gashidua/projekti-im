@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { LocalizedText as Text, LocalizedPressable as Pressable } from '@/components/LocalizedUI';
 import { categoryPhotos } from '@/data/category-photos';
 import { fontFamily, palette } from '@/components/design';
 import type { EventCategory } from '@/types/event';

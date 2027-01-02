@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { LocalizedText as Text } from '@/components/LocalizedUI';
 import { router } from 'expo-router';
 import type { User } from '@supabase/supabase-js';
 import { PasswordField } from '@/components/AccountFields';

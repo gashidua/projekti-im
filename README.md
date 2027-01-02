@@ -1,5 +1,15 @@
 # Welcome to your Expo app 👋
 
+## Shqip and English
+
+Run `supabase/event_english_translation.sql` in the Supabase SQL Editor after
+`eventet_aktive.sql`. The event form requires Albanian and English titles and
+descriptions. Existing events without an English translation show their original
+text until an administrator adds the translation. Language preferences are
+stored on the device.
+
+Run the language tests with `node --experimental-strip-types --test tests/language.test.mjs`.
+
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
 ## Get started

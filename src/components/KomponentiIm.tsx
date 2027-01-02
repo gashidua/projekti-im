@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { LocalizedText as Text } from '@/components/LocalizedUI';
 
 export default function KomponentiIm() {
   return (

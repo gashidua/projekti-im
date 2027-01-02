@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Action, fontFamily } from '@/components/design';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedPressable as Pressable } from '@/components/LocalizedUI';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event } from '@/types/event';
 import { DatePickerField, TimePickerField } from '@/components/DateTimeFields';
@@ -30,6 +31,7 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
     titulli: event.titulli, data: event.data, ora: event.ora,
     data_perfundimit: event.data_perfundimit ?? '', ora_perfundimit: event.ora_perfundimit ?? '',
     vendi: event.vendi, kategoria: event.kategoria, pershkrimi: event.pershkrimi,
+    titulli_en: event.titulli_en ?? '', pershkrimi_en: event.pershkrimi_en ?? '',
     foto_url: event.foto_url || event.imazhi_url || event.image_url || null,
   } : emptyDraft());
   const [saving, setSaving] = useState(false);
@@ -50,6 +52,12 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
       pershkrimi: draft.pershkrimi.trim(),
     };
     if (!payload.foto_url && !event?.foto_url) delete payload.foto_url;
+    if (!payload.titulli_en?.trim() || !payload.pershkrimi_en?.trim()) {
+      setFormMessage('Plotëso titullin dhe përshkrimin në anglisht.');
+      return;
+    }
+    payload.titulli_en = payload.titulli_en.trim();
+    payload.pershkrimi_en = payload.pershkrimi_en.trim();
     const keepsExistingLocation = Boolean(event && payload.vendi === event.vendi);
     const hasValidLocation = keepsExistingLocation || selectedLocation?.label === payload.vendi;
     payload.latitude = keepsExistingLocation ? event?.latitude ?? null : selectedLocation?.latitude ?? null;
@@ -93,6 +101,10 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
         : await supabase.from("eventet").insert(payload);
 
       if (insertError) {
+        if (insertError.code === 'PGRST204' && /titulli_en|pershkrimi_en/i.test(insertError.message)) {
+          setFormMessage('Ekzekuto supabase/event_english_translation.sql në Supabase SQL Editor për të ruajtur përkthimet.');
+          return;
+        }
         if (insertError.code === 'PGRST204' && /foto_(url|utl)/i.test(insertError.message)) {
           setFormMessage('Fusha e fotos mungon në databazë. Për ruajtjen e fotos, ekzekuto supabase/event_photo.sql në Supabase SQL Editor.');
           return;
@@ -123,14 +135,22 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
             {event ? 'Përditëso të dhënat e eventit.' : 'Hyr në llogari para se të shtosh një event.'}
           </Text>
           <View onLayout={e => trackField('title', e.nativeEvent.layout.y)}><TextInput
-            accessibilityLabel="Titulli i eventit"
+            accessibilityLabel="Titulli në shqip"
             onFocus={() => focusField('title')}
             onChangeText={(value) => setDraft((current) => ({ ...current, titulli: value }))}
-            placeholder="Titulli i eventit"
+            placeholder="Titulli në shqip"
             placeholderTextColor="#A6AA9D"
             style={styles.input}
             value={draft.titulli}
           /></View>
+          <TextInput
+            accessibilityLabel="Titulli në anglisht"
+            placeholder="Titulli në anglisht"
+            placeholderTextColor="#A6AA9D"
+            style={styles.input}
+            value={draft.titulli_en ?? ''}
+            onChangeText={value => setDraft(current => ({ ...current, titulli_en: value }))}
+          />
           <View style={styles.formRow}>
             <DatePickerField
               label="Data e eventit"
@@ -192,15 +212,24 @@ export function EventForm({ onSaved, event, onFieldFocus }: { onSaved: () => voi
           </View>
           <EventPhotoField category={draft.kategoria} photo={draft.foto_url ?? null} onChange={photo => setDraft(current => ({ ...current, foto_url: photo }))} />
           <View onLayout={e => trackField('description', e.nativeEvent.layout.y)}><TextInput
-            accessibilityLabel="Përshkrimi i eventit"
+            accessibilityLabel="Përshkrimi në shqip"
             onFocus={() => focusField('description')}
             multiline
             onChangeText={(value) => setDraft((current) => ({ ...current, pershkrimi: value }))}
-            placeholder="Përshkrimi"
+            placeholder="Përshkrimi në shqip"
             placeholderTextColor="#A6AA9D"
             style={[styles.input, styles.descriptionInput]}
             value={draft.pershkrimi}
           /></View>
+          <TextInput
+            accessibilityLabel="Përshkrimi në anglisht"
+            placeholder="Përshkrimi në anglisht"
+            placeholderTextColor="#A6AA9D"
+            multiline
+            style={[styles.input, styles.descriptionInput]}
+            value={draft.pershkrimi_en ?? ''}
+            onChangeText={value => setDraft(current => ({ ...current, pershkrimi_en: value }))}
+          />
           {formMessage ? (
             <Text accessibilityLiveRegion="polite" style={styles.formMessage}>
               {formMessage}

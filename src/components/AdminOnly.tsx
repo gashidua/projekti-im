@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { LocalizedText as Text } from '@/components/LocalizedUI';
 import { Action, palette, ui } from '@/components/design';
 import { useAccount } from '@/lib/account';
 

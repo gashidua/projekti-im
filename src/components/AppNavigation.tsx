@@ -1,4 +1,5 @@
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { LocalizedText as Text, LocalizedPressable as Pressable } from '@/components/LocalizedUI';
 import { usePathname, router } from 'expo-router';
 import { fontFamily, Icon } from '@/components/design';
 import { useAccount } from '@/lib/account';

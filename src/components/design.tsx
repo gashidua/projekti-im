@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { LocalizedText as Text } from '@/components/LocalizedUI';
+import { useLanguage } from '@/lib/language';
 import { SymbolView } from 'expo-symbols';
 import type { Event, EventCategory } from '@/types/event';
 import { categoryPhotos } from '@/data/category-photos';
@@ -78,12 +80,13 @@ export function FadeIn({ children }: { children: ReactNode }) {
   return <Animated.View style={{ opacity }}>{children}</Animated.View>;
 }
 export function EventArtwork({ event, hero = false, height }: { event?: Event; hero?: boolean; height?: number }) {
+  const { t } = useLanguage();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const url = event?.foto_url || event?.imazhi_url || event?.image_url;
   const category = categories[event?.kategoria || 'Muzikë'] || categories['Muzikë'];
   const representative = !url || failedUrl === url;
   return <View style={[ui.art, hero && { height: 360 }, height !== undefined && { height }, { backgroundColor: category.color }]}>
-    <Image source={representative ? categoryPhotos[event?.kategoria || 'Muzikë'] || categoryPhotos['Muzikë'] : { uri: url }} onError={representative ? undefined : () => setFailedUrl(url ?? null)} accessibilityLabel={representative ? `Foto përfaqësuese: ${event?.kategoria || 'Muzikë'}` : event?.titulli} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
+    <Image source={representative ? categoryPhotos[event?.kategoria || 'Muzikë'] || categoryPhotos['Muzikë'] : { uri: url }} onError={representative ? undefined : () => setFailedUrl(url ?? null)} accessibilityLabel={representative ? t(`Foto përfaqësuese: ${event?.kategoria || 'Muzikë'}`) : event?.titulli} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" />
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundImage: 'linear-gradient(180deg, rgba(9,11,9,0.02) 45%, rgba(9,11,9,0.68))' }]} />
     {representative && <Text style={[ui.fallbackLabel, hero && { top: 12, bottom: undefined }]}>Foto përfaqësuese</Text>}
   </View>;
