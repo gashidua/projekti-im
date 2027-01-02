@@ -1,9 +1,12 @@
 import { Stack, useLocalSearchParams } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { LocalizedText as Text } from '@/components/LocalizedUI';
 import { gjeArtikullin } from "@/data/artikujt";
 import { palette } from "@/components/design";
+import { useLanguage } from "@/lib/language";
 
 export default function Detajet() {
+  const { t } = useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
   const artikulli = gjeArtikullin(id);
 
@@ -17,7 +20,7 @@ export default function Detajet() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{ title: artikulli.titulli }} />
+      <Stack.Screen options={{ title: t(artikulli.titulli) }} />
       <Text style={styles.title}>{artikulli.titulli}</Text>
       <Text style={styles.description}>{artikulli.pershkrimi}</Text>
     </View>

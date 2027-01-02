@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import { LocalizedText as Text, LocalizedPressable as Pressable } from '@/components/LocalizedUI';
 import { fontFamily, palette } from "@/components/design";
 import { mitrovicaToday } from "@/lib/mitrovica-time";
+import { useLanguage } from "@/lib/language";
 
 type DateFieldProps = {
   label: string;
@@ -25,6 +27,7 @@ function parseDate(value: string) {
 }
 
 export function DatePickerField({ label, value, onChange, minimumDate }: DateFieldProps) {
+  const { locale, t } = useLanguage();
   const [visible, setVisible] = useState(false);
   const [month, setMonth] = useState(() => parseDate(value) ?? parseDate(mitrovicaToday()) ?? new Date());
   const today = mitrovicaToday();
@@ -35,8 +38,8 @@ export function DatePickerField({ label, value, onChange, minimumDate }: DateFie
     const offset = (firstOfMonth.getDay() + 6) % 7;
     return Array.from({ length: 42 }, (_, index) => new Date(month.getFullYear(), month.getMonth(), index - offset + 1));
   }, [month]);
-  const monthName = month.toLocaleDateString("sq-XK", { month: "long", year: "numeric" });
-  const display = selected?.toLocaleDateString("sq-XK", { day: "numeric", month: "long", year: "numeric" });
+  const monthName = month.toLocaleDateString(locale, { month: "long", year: "numeric" });
+  const display = selected?.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
 
   function moveMonth(amount: number) {
     setMonth(current => new Date(current.getFullYear(), current.getMonth() + amount, 1));
@@ -45,7 +48,7 @@ export function DatePickerField({ label, value, onChange, minimumDate }: DateFie
   return <>
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${display ?? "Zgjidh datën"}`} onPress={() => { setMonth(selected ?? parseDate(mitrovicaToday()) ?? new Date()); setVisible(true); }} style={styles.trigger}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${t(label)}: ${display ?? t("Zgjidh datën")}`} onPress={() => { setMonth(selected ?? parseDate(mitrovicaToday()) ?? new Date()); setVisible(true); }} style={styles.trigger}>
         <Text style={display ? styles.value : styles.placeholder}>{display ?? "Zgjidh datën"}</Text>
         <Text accessibilityElementsHidden style={styles.triggerIcon}>▦</Text>
       </Pressable>
@@ -71,7 +74,7 @@ export function DatePickerField({ label, value, onChange, minimumDate }: DateFie
               return <Pressable
                 key={`${key}-${index}`}
                 accessibilityRole="button"
-                accessibilityLabel={day.toLocaleDateString("sq-XK", { day: "numeric", month: "long", year: "numeric" })}
+                accessibilityLabel={day.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })}
                 accessibilityState={{ selected: isSelected, disabled }}
                 disabled={disabled}
                 onPress={() => { onChange(key); setVisible(false); }}
@@ -94,6 +97,7 @@ type TimeFieldProps = {
 };
 
 export function TimePickerField({ label, value, onChange }: TimeFieldProps) {
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(false);
   const [hour, setHour] = useState(12);
   const [minute, setMinute] = useState(0);
@@ -114,7 +118,7 @@ export function TimePickerField({ label, value, onChange }: TimeFieldProps) {
   return <>
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${currentDisplay ?? "Zgjidh orën"}`} onPress={openPicker} style={styles.trigger}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${t(label)}: ${currentDisplay ?? t("Zgjidh orën")}`} onPress={openPicker} style={styles.trigger}>
         <Text style={currentDisplay ? styles.value : styles.placeholder}>{currentDisplay ?? "Zgjidh orën"}</Text>
         <Text accessibilityElementsHidden style={styles.triggerIcon}>◷</Text>
       </Pressable>

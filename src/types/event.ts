@@ -19,6 +19,8 @@ export type Event = {
   longitude?: number | null;
   kategoria: EventCategory;
   pershkrimi: string;
+  titulli_en?: string | null;
+  pershkrimi_en?: string | null;
   data_perfundimit?: string | null;
   ora_perfundimit?: string | null;
   status?: "Nesër" | "Po luhet tani" | null;

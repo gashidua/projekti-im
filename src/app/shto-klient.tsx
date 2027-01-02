@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FunctionsHttpError } from '@supabase/supabase-js';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { LocalizedText as Text } from '@/components/LocalizedUI';
 import { EmailField, PasswordField } from '@/components/AccountFields';
 import { AdminOnly } from '@/components/AdminOnly';
 import { Action, ui } from '@/components/design';

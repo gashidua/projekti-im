@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { LocalizedText as Text } from '@/components/LocalizedUI';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { Event } from '@/types/event';
 import { EventForm } from '@/components/EventForm';

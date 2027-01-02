@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedPressable as Pressable } from '@/components/LocalizedUI';
 import { router, useFocusEffect } from 'expo-router';
 import { Badge, EventArtwork, fontFamily, palette, ui } from '@/components/design';
 import { SmartLocationPicker } from '@/components/SmartLocationPicker';
@@ -7,9 +8,12 @@ import { eventCategories, type Event, type EventCategory } from '@/types/event';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { useActiveEvents } from '@/lib/use-active-events';
 import { useFavorites } from '@/lib/favorites';
+import { useLanguage } from '@/lib/language';
+import { eventText } from '@/lib/event-text';
 import { FavoriteButton } from '@/components/FavoriteButton';
 
 export function EventListScreen({ mine = false, saved = false }: { mine?: boolean; saved?: boolean }) {
+  const { language, t } = useLanguage();
   const publicEvents = useActiveEvents(!mine && !saved);
   const refreshPublic = publicEvents.refresh;
   const favorites = useFavorites();
@@ -38,7 +42,7 @@ export function EventListScreen({ mine = false, saved = false }: { mine?: boolea
   }, [mine, saved, refreshPublic]);
   useFocusEffect(useCallback(() => { if (mine) void load(); }, [load, mine]));
   const locationTerm = location.split(',')[0].trim().toLocaleLowerCase('sq');
-  const visible = events.filter(e => (!category || e.kategoria === category) && `${e.titulli} ${e.vendi}`.toLocaleLowerCase('sq').includes(search.trim().toLocaleLowerCase('sq')) && (!locationTerm || e.vendi.toLocaleLowerCase('sq').includes(locationTerm)));
+  const visible = events.filter(e => (!category || e.kategoria === category) && `${e.titulli} ${e.titulli_en ?? ''} ${e.vendi}`.toLocaleLowerCase('sq').includes(search.trim().toLocaleLowerCase('sq')) && (!locationTerm || e.vendi.toLocaleLowerCase('sq').includes(locationTerm)));
   async function removeEvent(event: Event) {
     if (!supabase || !userId) return;
     const { error: deleteError } = await supabase.from('eventet').delete().eq('id', event.id).eq('pronari_id', userId).select('id').single();
@@ -46,9 +50,9 @@ export function EventListScreen({ mine = false, saved = false }: { mine?: boolea
     setEvents(current => current.filter(item => item.id !== event.id));
   }
   function confirmDelete(event: Event) {
-    Alert.alert('Fshi eventin?', `“${event.titulli}” do të hiqet.`, [
-      { text: 'Anulo', style: 'cancel' },
-      { text: 'Fshi', style: 'destructive', onPress: () => void removeEvent(event) },
+    Alert.alert(t('Fshi eventin?'), t(`“${eventText(event, language).title}” do të hiqet.`), [
+      { text: t('Anulo'), style: 'cancel' },
+      { text: t('Fshi'), style: 'destructive', onPress: () => void removeEvent(event) },
     ]);
   }
   return <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -59,7 +63,7 @@ export function EventListScreen({ mine = false, saved = false }: { mine?: boolea
     {!mine && <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0, height: 42 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}><Chip label="Të gjitha" selected={!category} onPress={() => setCategory(null)} />{eventCategories.map(c => <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(category === c ? null : c)} />)}</ScrollView>}
     {!mine && !saved && publicEvents.offline && <Text accessibilityLiveRegion="polite" style={ui.body}>Pa lidhje. Po shfaqen eventet e ruajtura në pajisje.</Text>}
     {!mine && !saved && publicEvents.storageWarning && <Text style={ui.body}>Kopja lokale nuk u ruajt. Hapësira e pajisjes mund të jetë plot.</Text>}
-    {loading ? <ActivityIndicator color={palette.blue} /> : error ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>Nuk u ngarkua lista: {error}</Text><Pressable onPress={() => void load()}><Text style={{ color: palette.blue }}>Provo përsëri</Text></Pressable></View> : mine && !userId ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>Hyr në llogarinë tënde për të parë eventet e publikuara.</Text><Pressable onPress={() => router.push('/hyrja')}><Text style={{ color: palette.blue }}>Hyr në llogari →</Text></Pressable></View> : !visible.length ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>{saved ? 'Nuk ke ruajtur ende evente të preferuara.' : mine ? 'Nuk ke publikuar ende evente.' : 'Nuk u gjet asnjë event me këto kritere.'}</Text>{mine && <Pressable onPress={() => router.push('/shto-event' as never)}><Text style={{ color: palette.blue }}>Shto eventin e parë →</Text></Pressable>}</View> : <View style={styles.grid}>{visible.map(event => <View key={event.id} style={[styles.card, { width: columns === 3 ? '31.8%' : columns === 2 ? '48.5%' : '100%' }]}><Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/event/[id]', params: { id: String(event.id) } })}><EventArtwork event={event} height={180} /><View style={{ padding: 18, gap: 10 }}><Badge category={event.kategoria} /><Text style={styles.title}>{event.titulli}</Text><Text style={ui.body}>{event.data} · {event.ora.slice(0, 5)}</Text><Text style={ui.body}>{event.vendi}</Text>{mine && <Text style={styles.status}>Publikuar · mund të ndryshohet ose fshihet</Text>}</View></Pressable>{!mine && <View style={{ paddingHorizontal: 18, paddingBottom: 16 }}><FavoriteButton event={event} /></View>}{mine && <View style={styles.actions}><Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/shto-event' as never, params: { id: String(event.id) } as never })}><Text style={styles.actionText}>Ndrysho</Text></Pressable><Pressable accessibilityRole="button" onPress={() => confirmDelete(event)}><Text style={[styles.actionText, { color: '#B3A66A' }]}>Fshi</Text></Pressable></View>}</View>)}</View>}
+    {loading ? <ActivityIndicator color={palette.blue} /> : error ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>Nuk u ngarkua lista: {error}</Text><Pressable onPress={() => void load()}><Text style={{ color: palette.blue }}>Provo përsëri</Text></Pressable></View> : mine && !userId ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>Hyr në llogarinë tënde për të parë eventet e publikuara.</Text><Pressable onPress={() => router.push('/hyrja')}><Text style={{ color: palette.blue }}>Hyr në llogari →</Text></Pressable></View> : !visible.length ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>{saved ? 'Nuk ke ruajtur ende evente të preferuara.' : mine ? 'Nuk ke publikuar ende evente.' : 'Nuk u gjet asnjë event me këto kritere.'}</Text>{mine && <Pressable onPress={() => router.push('/shto-event' as never)}><Text style={{ color: palette.blue }}>Shto eventin e parë →</Text></Pressable>}</View> : <View style={styles.grid}>{visible.map(event => <View key={event.id} style={[styles.card, { width: columns === 3 ? '31.8%' : columns === 2 ? '48.5%' : '100%' }]}><Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/event/[id]', params: { id: String(event.id) } })}><EventArtwork event={event} height={180} /><View style={{ padding: 18, gap: 10 }}><Badge category={event.kategoria} /><Text raw style={styles.title}>{eventText(event, language).title}</Text><Text style={ui.body}>{event.data} · {event.ora.slice(0, 5)}</Text><Text style={ui.body}>{event.vendi}</Text>{mine && <Text style={styles.status}>Publikuar · mund të ndryshohet ose fshihet</Text>}</View></Pressable>{!mine && <View style={{ paddingHorizontal: 18, paddingBottom: 16 }}><FavoriteButton event={event} /></View>}{mine && <View style={styles.actions}><Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/shto-event' as never, params: { id: String(event.id) } as never })}><Text style={styles.actionText}>Ndrysho</Text></Pressable><Pressable accessibilityRole="button" onPress={() => confirmDelete(event)}><Text style={[styles.actionText, { color: '#B3A66A' }]}>Fshi</Text></Pressable></View>}</View>)}</View>}
     </ScrollView>
   </KeyboardAvoidingView>;
 }

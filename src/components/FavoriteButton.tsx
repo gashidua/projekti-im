@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
+import { LocalizedText as Text, LocalizedPressable as Pressable } from '@/components/LocalizedUI';
 import { fontFamily } from '@/components/design';
 import { useFavorites } from '@/lib/favorites';
 import type { Event } from '@/types/event';
+import { useLanguage } from '@/lib/language';
 
 export function FavoriteButton({ event }: { event: Event }) {
+  const { t } = useLanguage();
   const { ids, ready, toggle } = useFavorites();
   const [busy, setBusy] = useState(false);
   const saved = ids.includes(event.id);
@@ -12,7 +15,7 @@ export function FavoriteButton({ event }: { event: Event }) {
   async function handlePress() {
     setBusy(true);
     try { await toggle(event); }
-    catch { Alert.alert('Ruajtja dështoi', 'Kontrollo hapësirën e pajisjes dhe provo përsëri.'); }
+    catch { Alert.alert(t('Ruajtja dështoi'), t('Kontrollo hapësirën e pajisjes dhe provo përsëri.')); }
     finally { setBusy(false); }
   }
   return <Pressable

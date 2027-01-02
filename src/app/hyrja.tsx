@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { Link, Stack } from "expo-router";
 import * as Linking from "expo-linking";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { LocalizedText as Text } from '@/components/LocalizedUI';
 import { EmailField, PasswordField } from "@/components/AccountFields";
 import { Action, FadeIn, fontFamily, gradients, Icon, palette, ui } from "@/components/design";
 import { useAccount } from "@/lib/account";
 import { isAccountEmail, newPasswordIssue } from "@/lib/account-credentials";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
+import { useLanguage } from "@/lib/language";
 
 const privacyPolicyUrl = "https://gashidua.github.io/projekti-im/privatesia.html";
 
 export default function Hyrja() {
+  const { t } = useLanguage();
   const { user, loading } = useAccount();
   const [registering, setRegistering] = useState(false);
   const [email, setEmail] = useState("");
@@ -95,18 +98,18 @@ export default function Hyrja() {
 
   function confirmDeleteAccount() {
     Alert.alert(
-      "Fshi llogarinë?",
-      "Llogaria jote dhe eventet që ke publikuar do të fshihen. Ky veprim nuk mund të zhbëhet.",
+      t("Fshi llogarinë?"),
+      t("Llogaria jote dhe eventet që ke publikuar do të fshihen. Ky veprim nuk mund të zhbëhet."),
       [
-        { text: "Anulo", style: "cancel" },
-        { text: "Fshi llogarinë", style: "destructive", onPress: () => void deleteAccount() },
+        { text: t("Anulo"), style: "cancel" },
+        { text: t("Fshi llogarinë"), style: "destructive", onPress: () => void deleteAccount() },
       ],
     );
   }
 
   return (
     <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Stack.Screen options={{ title: "Llogaria ime" }} />
+      <Stack.Screen options={{ title: t("Llogaria ime") }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <FadeIn><View style={styles.intro}><Icon name="calendar" color="#B3A66A" size={40} /><Text style={styles.brand}>MitroEvents.</Text><Text style={styles.introText}>Qyteti yt. Përvojat e tua.</Text></View></FadeIn>
         <View style={styles.panel}>
@@ -115,7 +118,7 @@ export default function Hyrja() {
         {loading ? <ActivityIndicator color={palette.blue} /> : user ? <>
           <Text style={styles.text}>Ke hyrë me llogarinë:</Text>
           <Text selectable style={styles.email}>{user.email}</Text>
-          <Link href="/eventet" style={styles.link}>Shiko eventet →</Link>
+          <Link href="/eventet" style={styles.link}>{t("Shiko eventet →")}</Link>
           <Action secondary disabled={busy} onPress={() => void signOut()}>{busy ? "Duke pritur…" : "Dil nga llogaria"}</Action>
           <Action secondary disabled={busy} onPress={confirmDeleteAccount}>Fshi llogarinë</Action>
         </> : <>
