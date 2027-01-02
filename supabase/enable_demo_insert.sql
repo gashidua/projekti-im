@@ -12,5 +12,5 @@ create policy "Demo: anon mund të shtojë evente"
     and char_length(trim(vendi)) between 1 and 160
     and char_length(trim(pershkrimi)) between 1 and 1200
     and data >= current_date
-    and kategoria in ('Muzikë', 'Teatër', 'Ceremoni', 'Lojëra', 'Sport')
+    and kategoria in ('Muzikë', 'Teatër', 'Ceremoni', 'Lojëra', 'Sport', 'Aktivitet')
   );

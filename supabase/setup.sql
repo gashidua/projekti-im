@@ -11,7 +11,7 @@ create table if not exists public.eventet (
   constraint eventet_latitude_range check (latitude is null or latitude between -90 and 90),
   constraint eventet_longitude_range check (longitude is null or longitude between -180 and 180),
   kategoria text not null check (
-    kategoria in ('Muzikë', 'Teatër', 'Ceremoni', 'Lojëra', 'Sport')
+    kategoria in ('Muzikë', 'Teatër', 'Ceremoni', 'Lojëra', 'Sport', 'Aktivitet')
   ),
   pershkrimi text not null
 );

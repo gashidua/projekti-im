@@ -13,6 +13,7 @@ export const categories: Record<EventCategory, { icon: string; ios: string; colo
   'Ceremoni': { icon: 'celebration', ios: 'sparkles', color: '#687D36', soft: '#232A1B' },
   'Lojëra': { icon: 'sports_esports', ios: 'gamecontroller', color: '#8FA653', soft: '#252D1D' },
   'Sport': { icon: 'sports_basketball', ios: 'basketball', color: '#B3A66A', soft: '#2B2A1F' },
+  'Aktivitet': { icon: 'event', ios: 'calendar', color: '#8FA653', soft: '#252D1D' },
 };
 const icons: Record<string, { ios: string; web: string; android: string }> = {
   home: { ios: 'house', web: 'home', android: 'home' },
