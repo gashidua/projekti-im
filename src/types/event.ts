@@ -4,6 +4,7 @@ export const eventCategories = [
   "Ceremoni",
   "Lojëra",
   "Sport",
+  "Aktivitet",
 ] as const;
 
 export type EventCategory = (typeof eventCategories)[number];

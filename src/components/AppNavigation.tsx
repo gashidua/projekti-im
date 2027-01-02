@@ -6,6 +6,7 @@ import { useAccount } from '@/lib/account';
 const links = [
   { href: '/', label: 'Ballina', icon: 'home', adminOnly: false },
   { href: '/eventet', label: 'Eventet', icon: 'calendar', adminOnly: false },
+  { href: '/te-preferuarat', label: 'Të preferuarat', icon: 'heart', adminOnly: false },
   { href: '/shto-event', label: 'Shto event', icon: 'plus', adminOnly: true },
   { href: '/eventet-e-mia', label: 'Eventet e mia', icon: 'user', adminOnly: true },
   { href: '/profili', label: 'Profili', icon: 'user', adminOnly: false },

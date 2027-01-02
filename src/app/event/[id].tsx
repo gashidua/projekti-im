@@ -3,33 +3,48 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Badge, EventArtwork, FadeIn, fontFamily, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
-import { loadActiveEventById } from "@/lib/mitrovica-time";
+import { cacheEvent, readCachedEvent } from "@/lib/event-storage";
 import type { Event } from "@/types/event";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { useFavorites } from "@/lib/favorites";
 
 export default function EventDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [archived, setArchived] = useState(false);
+  const { ids, ready } = useFavorites();
 
   const loadEvent = useCallback(async () => {
-    if (!supabase) {
-      setError(supabaseConfigError);
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     setError(null);
+    setOffline(false);
+    setArchived(false);
+    let cached: Event | null = null;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
     try {
-      const data = await loadActiveEventById(supabase, Number(id));
+      try { cached = await readCachedEvent(Number(id)); } catch { /* Continue online. */ }
+      if (cached) { setEvent(cached); setLoading(false); }
+      if (!supabase) throw new Error(supabaseConfigError ?? 'Supabase nuk është konfiguruar.');
+      const { data, error: queryError } = await supabase.from('eventet').select('*').eq('id', Number(id)).abortSignal(controller.signal).maybeSingle();
+      if (queryError) throw queryError;
       if (!data) {
-        setError("Ky event nuk u gjet.");
-        setEvent(null);
+        if (cached && ids.includes(Number(id))) {
+          setEvent(cached);
+          setArchived(true);
+        } else {
+          setError("Ky event nuk u gjet.");
+          setEvent(null);
+        }
       } else {
-        setEvent(data);
+        setEvent(data as Event);
+        try { await cacheEvent(data as Event); } catch { /* Details remain available in this session. */ }
       }
     } catch (queryError) {
+      if (cached) { setOffline(true); return; }
       setError(
         queryError instanceof Error
           ? `Gabim gjatë leximit: ${queryError.message}`
@@ -37,14 +52,16 @@ export default function EventDetails() {
       );
       setEvent(null);
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
     }
-  }, [id]);
+  }, [id, ids]);
 
   useEffect(() => {
+    if (!ready) return;
     const timer = setTimeout(() => void loadEvent(), 0);
     return () => clearTimeout(timer);
-  }, [loadEvent]);
+  }, [loadEvent, ready]);
 
   return (
     <ScrollView style={ui.page} contentContainerStyle={styles.screen}>
@@ -66,9 +83,12 @@ export default function EventDetails() {
         </View>
       ) : event ? (
         <FadeIn><View style={styles.art}><EventArtwork event={event} hero /></View><View style={styles.card}>
+          {offline && <Text style={styles.body}>Pa lidhje. Po shfaqen detajet e ruajtura në pajisje.</Text>}
+          {archived && <Text style={styles.body}>Ky event nuk gjendet më në listën publike. Po shfaqet kopja e ruajtur.</Text>}
           {event.status ? <Text style={[styles.status, event.status === "Po luhet tani" && styles.liveStatus]}>{event.status}</Text> : null}
           <Badge category={event.kategoria} />
           <Text style={styles.title}>{event.titulli}</Text>
+          <FavoriteButton event={event} />
           <View style={styles.detailRow}>
             <View style={styles.detailHeading}><Icon name="calendar" color={palette.violet} /><Text style={styles.label}>Data</Text></View>
             <Text style={styles.body}>

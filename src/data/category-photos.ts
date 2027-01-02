@@ -7,4 +7,5 @@ export const categoryPhotos: Record<EventCategory, number> = {
   'Ceremoni': require('../../assets/event-photos/ceremoni.jpg'),
   'Lojëra': require('../../assets/event-photos/lojera.jpg'),
   'Sport': require('../../assets/event-photos/sport.jpg'),
+  'Aktivitet': require('../../assets/event-photos/ceremoni.jpg'),
 };
