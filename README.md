@@ -10,6 +10,14 @@ stored on the device.
 
 Run the language tests with `node --experimental-strip-types --test tests/language.test.mjs`.
 
+## Places to Visit
+
+Run `supabase/places.sql` in the Supabase SQL Editor after
+`supabase/event_admin_roles.sql`. It creates the places table, a public
+photo bucket and policies restricting changes to administrators. Place names
+and descriptions are entered in both languages. Select a location suggestion
+to store the coordinates used for Google Maps directions.
+
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
 ## Get started

@@ -19,6 +19,9 @@ function RootNavigator() {
       <Stack.Screen name="hyrja" options={{ title: t("Llogaria ime") }} />
       <Stack.Screen name="event/[id]" options={{ title: t("Detajet e eventit") }} />
       <Stack.Screen name="eventet" options={{ title: t("Eventet"), headerShown: false }} />
+      <Stack.Screen name="vendet" options={{ title: t("Vende për vizitë"), headerShown: false }} />
+      <Stack.Screen name="vendi/[id]" options={{ title: t("Detajet e vendit") }} />
+      <Stack.Screen name="menaxho-vend" options={{ title: t("Menaxho vendin") }} />
       <Stack.Screen name="eventet-e-mia" options={{ title: t("Eventet e mia"), headerShown: false }} />
       <Stack.Screen name="te-preferuarat" options={{ title: t("Të preferuarat"), headerShown: false }} />
       <Stack.Screen name="shto-event" options={{ title: t("Shto event"), headerShown: false }} />

@@ -7,6 +7,7 @@ import { useAccount } from '@/lib/account';
 const links = [
   { href: '/', label: 'Ballina', icon: 'home', adminOnly: false },
   { href: '/eventet', label: 'Eventet', icon: 'calendar', adminOnly: false },
+  { href: '/vendet', label: 'Vende për vizitë', icon: 'pin', adminOnly: false },
   { href: '/te-preferuarat', label: 'Të preferuarat', icon: 'heart', adminOnly: false },
   { href: '/shto-event', label: 'Shto event', icon: 'plus', adminOnly: true },
   { href: '/eventet-e-mia', label: 'Eventet e mia', icon: 'user', adminOnly: true },
@@ -22,7 +23,9 @@ export function AppNavigation() {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.links}>
       {links.filter(link => !link.adminOnly || isAdmin).map(link => {
         const profileActive = link.href === '/profili' && (pathname === '/hyrja' || pathname === '/shto-klient');
-        const active = pathname === link.href || profileActive || (link.href === '/shto-event' && pathname.startsWith('/shto-event'));
+        const active = pathname === link.href || profileActive ||
+          (link.href === '/vendet' && pathname.startsWith('/vendi/')) ||
+          (link.href === '/shto-event' && pathname.startsWith('/shto-event'));
         return <Pressable key={link.href} accessibilityRole="link" accessibilityState={{ selected: active }} onPress={() => router.push(link.href as never)} style={[styles.link, active && styles.active]}><Icon name={link.icon} color={active ? '#B3A66A' : '#A6AA9D'} size={17} /><Text style={[styles.label, active && styles.activeLabel]}>{link.label}</Text></Pressable>;
       })}
     </ScrollView>
