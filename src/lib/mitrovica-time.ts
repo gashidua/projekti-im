@@ -86,12 +86,14 @@ export function isPristinaTimezoneError(error: unknown) {
   return /Europe\/Pristina/i.test(message) && /(time\s*zone|timezone).*(not recognized|does not exist|unknown)/i.test(message);
 }
 
-export async function loadActiveEvents(client: SupabaseClient): Promise<Event[]> {
-  const { data, error } = await client.rpc('eventet_aktive');
+export async function loadActiveEvents(client: SupabaseClient, signal?: AbortSignal): Promise<Event[]> {
+  const request = client.rpc('eventet_aktive');
+  const { data, error } = await (signal ? request.abortSignal(signal) : request);
   if (!error) return (data ?? []) as Event[];
   if (!isPristinaTimezoneError(error)) throw error;
 
-  const fallback = await client.from('eventet').select('*').order('data', { ascending: true }).order('ora', { ascending: true });
+  const fallbackRequest = client.from('eventet').select('*').order('data', { ascending: true }).order('ora', { ascending: true });
+  const fallback = await (signal ? fallbackRequest.abortSignal(signal) : fallbackRequest);
   if (fallback.error) throw fallback.error;
   return activeEventsInMitrovicaTime((fallback.data ?? []) as Event[]);
 }

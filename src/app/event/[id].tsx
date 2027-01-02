@@ -5,6 +5,7 @@ import { Badge, EventArtwork, FadeIn, fontFamily, Icon, palette, ui } from "@/co
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 import { cacheEvent, readCachedEvent } from "@/lib/event-storage";
 import type { Event } from "@/types/event";
+import { FavoriteButton } from "@/components/FavoriteButton";
 
 export default function EventDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,11 +19,13 @@ export default function EventDetails() {
     setError(null);
     setOffline(false);
     let cached: Event | null = null;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
     try {
       try { cached = await readCachedEvent(Number(id)); } catch { /* Continue online. */ }
       if (cached) { setEvent(cached); setLoading(false); }
       if (!supabase) throw new Error(supabaseConfigError ?? 'Supabase nuk është konfiguruar.');
-      const { data, error: queryError } = await supabase.from('eventet').select('*').eq('id', Number(id)).maybeSingle();
+      const { data, error: queryError } = await supabase.from('eventet').select('*').eq('id', Number(id)).abortSignal(controller.signal).maybeSingle();
       if (queryError) throw queryError;
       if (!data) {
         setError("Ky event nuk u gjet.");
@@ -40,6 +43,7 @@ export default function EventDetails() {
       );
       setEvent(null);
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
     }
   }, [id]);
@@ -73,6 +77,7 @@ export default function EventDetails() {
           {event.status ? <Text style={[styles.status, event.status === "Po luhet tani" && styles.liveStatus]}>{event.status}</Text> : null}
           <Badge category={event.kategoria} />
           <Text style={styles.title}>{event.titulli}</Text>
+          <FavoriteButton event={event} />
           <View style={styles.detailRow}>
             <View style={styles.detailHeading}><Icon name="calendar" color={palette.violet} /><Text style={styles.label}>Data</Text></View>
             <Text style={styles.body}>

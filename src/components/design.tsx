@@ -23,6 +23,7 @@ const icons: Record<string, { ios: string; web: string; android: string }> = {
   clock: { ios: 'clock', web: 'schedule', android: 'schedule' },
   arrow: { ios: 'arrow.up.right', web: 'north_east', android: 'north_east' },
   bell: { ios: 'bell', web: 'notifications', android: 'notifications' },
+  heart: { ios: 'heart', web: 'favorite_border', android: 'favorite_border' },
   user: { ios: 'person.crop.circle', web: 'account_circle', android: 'account_circle' },
   plus: { ios: 'plus', web: 'add', android: 'add' },
   close: { ios: 'xmark', web: 'close', android: 'close' },

@@ -17,6 +17,8 @@ export function useActiveEvents(enabled = true) {
     if (!enabled || busy.current) return;
     busy.current = true;
     let cached: Event[] | null = null;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10_000);
     try {
       try { cached = await readCachedEvents(); } catch { /* Online loading can still work. */ }
       if (cached !== null) {
@@ -24,7 +26,7 @@ export function useActiveEvents(enabled = true) {
         setLoading(false);
       }
       if (!supabase) throw new Error(supabaseConfigError ?? 'Supabase nuk është konfiguruar.');
-      const fresh = await loadActiveEvents(supabase);
+      const fresh = await loadActiveEvents(supabase, controller.signal);
       setEvents(fresh);
       setError(null);
       setOffline(false);
@@ -37,6 +39,7 @@ export function useActiveEvents(enabled = true) {
         setError(cause instanceof Error ? cause.message : 'Lidhja dështoi. Kontrollo internetin dhe provo përsëri.');
       }
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
       busy.current = false;
     }
