@@ -2,7 +2,8 @@
 begin;
 alter table public.eventet
   add column if not exists titulli_en text,
-  add column if not exists pershkrimi_en text;
+  add column if not exists pershkrimi_en text,
+  add column if not exists foto_url text;
 
 -- PostgreSQL requires a new function when the return columns change.
 drop function if exists public.eventet_aktive();
@@ -11,7 +12,7 @@ returns table (
   id bigint, titulli text, data date, ora time, vendi text,
   kategoria text, pershkrimi text, pronari_id uuid,
   data_perfundimit date, ora_perfundimit time, status text,
-  titulli_en text, pershkrimi_en text
+  titulli_en text, pershkrimi_en text, foto_url text
 )
 language sql stable security invoker
 set search_path = public, pg_temp
@@ -23,7 +24,7 @@ as $function$
       when e.data = (now() at time zone 'Europe/Belgrade')::date + 1 then 'Nesër'
       else null
     end,
-    e.titulli_en, e.pershkrimi_en
+    e.titulli_en, e.pershkrimi_en, e.foto_url
   from public.eventet as e
   cross join lateral (
     select (e.data + e.ora) at time zone 'Europe/Belgrade' as start_at,
