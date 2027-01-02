@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Badge, EventArtwork, FadeIn, fontFamily, Icon, palette, ui } from "@/components/design";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
-import { loadActiveEventById } from "@/lib/mitrovica-time";
+import { cacheEvent, readCachedEvent } from "@/lib/event-storage";
 import type { Event } from "@/types/event";
 
 export default function EventDetails() {
@@ -11,25 +11,28 @@ export default function EventDetails() {
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
 
   const loadEvent = useCallback(async () => {
-    if (!supabase) {
-      setError(supabaseConfigError);
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     setError(null);
+    setOffline(false);
+    let cached: Event | null = null;
     try {
-      const data = await loadActiveEventById(supabase, Number(id));
+      try { cached = await readCachedEvent(Number(id)); } catch { /* Continue online. */ }
+      if (cached) { setEvent(cached); setLoading(false); }
+      if (!supabase) throw new Error(supabaseConfigError ?? 'Supabase nuk është konfiguruar.');
+      const { data, error: queryError } = await supabase.from('eventet').select('*').eq('id', Number(id)).maybeSingle();
+      if (queryError) throw queryError;
       if (!data) {
         setError("Ky event nuk u gjet.");
         setEvent(null);
       } else {
-        setEvent(data);
+        setEvent(data as Event);
+        try { await cacheEvent(data as Event); } catch { /* Details remain available in this session. */ }
       }
     } catch (queryError) {
+      if (cached) { setOffline(true); return; }
       setError(
         queryError instanceof Error
           ? `Gabim gjatë leximit: ${queryError.message}`
@@ -66,6 +69,7 @@ export default function EventDetails() {
         </View>
       ) : event ? (
         <FadeIn><View style={styles.art}><EventArtwork event={event} hero /></View><View style={styles.card}>
+          {offline && <Text style={styles.body}>Pa lidhje. Po shfaqen detajet e ruajtura në pajisje.</Text>}
           {event.status ? <Text style={[styles.status, event.status === "Po luhet tani" && styles.liveStatus]}>{event.status}</Text> : null}
           <Badge category={event.kategoria} />
           <Text style={styles.title}>{event.titulli}</Text>

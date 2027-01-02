@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useAccount } from '@/lib/account';
-import { supabase, supabaseConfigError } from '@/lib/supabase';
 import { eventCategories, type Event, type EventCategory } from '@/types/event';
 import { Action, Badge, categories, fontFamily, gradients, MotionPressable, EventArtwork, FadeIn, Icon, palette, Skeletons, ui } from '@/components/design';
 import { DatePickerField, TimePickerField } from '@/components/DateTimeFields';
 import { SmartLocationPicker } from '@/components/SmartLocationPicker';
 import { filterEvents } from '@/lib/event-filters';
-import { loadActiveEvents } from '@/lib/mitrovica-time';
+import { useActiveEvents } from '@/lib/use-active-events';
 
 export default function Index() {
   const { width } = useWindowDimensions();
@@ -17,35 +16,18 @@ export default function Index() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const containerY = useRef(0);
   const resultsY = useRef(0);
-  const [events, setEvents] = useState<Event[]>([]);
+  const { events, loading, error, offline, storageWarning, refresh: loadEvents } = useActiveEvents();
   const { isAdmin } = useAccount();
-  const [loading, setLoading] = useState(true), [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [location, setLocation] = useState(''), [locationQuery, setLocationQuery] = useState(''), [date, setDate] = useState(''), [time, setTime] = useState('');
   const [category, setCategory] = useState<EventCategory | null>(null);
   const [descending, setDescending] = useState(false), [comingSoon, setComingSoon] = useState(false), [notifications, setNotifications] = useState(false);
-  const loadEvents = useCallback(async () => {
-    if (!supabase) { setError(supabaseConfigError); setLoading(false); setRefreshing(false); return; }
-    setError(null);
-    try {
-      setEvents(await loadActiveEvents(supabase));
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Lidhja dështoi. Kontrollo internetin dhe provo përsëri.');
-      setEvents([]);
-    }
-    finally { setLoading(false); setRefreshing(false); }
-  }, []);
-  useFocusEffect(useCallback(() => { void loadEvents(); }, [loadEvents]));
-  useEffect(() => {
-    const timer = setInterval(() => void loadEvents(), 30_000);
-    return () => clearInterval(timer);
-  }, [loadEvents]);
   const visible = filterEvents(events, { search: '', location, date, time, comingSoon, category, descending, mine: false });
   const explore = () => scroll.current?.scrollTo({ y: containerY.current + resultsY.current, animated: true });
   const reset = () => { setCategory(null); setDate(''); setTime(''); setComingSoon(false); setLocation(''); setLocationQuery(''); setDescending(false); };
   const openEvent = (e: Event) => router.push({ pathname: '/event/[id]', params: { id: String(e.id) } });
   return <KeyboardAvoidingView style={ui.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={compact && s.compactPage} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadEvents(); }} />}>
+    <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="none" contentContainerStyle={compact && s.compactPage} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadEvents().finally(() => setRefreshing(false)); }} />}>
       <View style={[ui.container, compact && s.compactContainer]} onLayout={e => { containerY.current = e.nativeEvent.layout.y; }}>
         <FadeIn><View style={[s.hero, { minHeight: compact ? 0 : 425, padding: compact ? 20 : width < 1050 ? 32 : 46, flexDirection: compact ? 'column' : 'row' }]}>
           <View style={s.heroGlow} /><View style={[s.heroCopy, { width: compact ? '100%' : '53%', flexShrink: 1 }]}>
@@ -74,6 +56,8 @@ export default function Index() {
             </View>
             <ScrollView horizontal style={s.filterChipScroll} contentContainerStyle={s.filterChips} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">{[null, ...eventCategories].map(name => <Pressable key={name || 'all'} accessibilityRole="button" accessibilityState={{ selected: category === name }} onPress={() => setCategory(name)} style={[s.chip, category === name && s.comingSoonChip]}><Text style={{ fontFamily, fontSize: 12, fontWeight: '600', color: category === name ? '#F5F5F0' : '#A6AA9D' }}>{name || 'Të gjitha'}</Text></Pressable>)}</ScrollView>
           </View>
+          {offline && <Text accessibilityLiveRegion="polite" style={s.smallNote}>Pa lidhje. Po shfaqen eventet e ruajtura në pajisje.</Text>}
+          {storageWarning && <Text style={s.smallNote}>Kopja lokale nuk u ruajt. Hapësira e pajisjes mund të jetë plot.</Text>}
           <Text accessibilityLiveRegion="polite" style={s.smallNote}>{loading ? 'Duke gjetur eventet…' : `${visible.length} evente të gjetura`}</Text>
           {loading ? <Skeletons /> : error ? <View style={[ui.panel, s.errorPanel]}><Text style={s.errorTitle}>Nuk u lexuan eventet</Text><Text selectable style={s.errorMessage}>{error}</Text><Action style={s.errorAction} onPress={() => { setLoading(true); void loadEvents(); }}>Provo përsëri</Action></View> : !visible.length ? <View style={[ui.panel, { gap: 16 }]}><Icon name="calendar" size={36} color={palette.violet} /><Text style={s.sectionTitle}>{comingSoon ? 'S’ka evente të planifikuara së shpejti' : 'Ende asnjë event këtu'}</Text><Text style={ui.body}>{comingSoon ? 'Kur të shtohen evente të ardhshme, do t’i shohësh këtu sipas radhës.' : 'Provo një kërkim tjetër ose pastro filtrat.'}</Text><Action secondary onPress={reset}>Pastro filtrat</Action></View> : <View style={s.eventGrid}>{visible.map(event => <View key={event.id} style={{ width: columns === 3 ? '31.9%' : columns === 2 ? '48.5%' : '100%' }}><EventCard event={event} onPress={() => openEvent(event)} /></View>)}</View>}
         </View>

@@ -5,14 +5,19 @@ import { Badge, EventArtwork, fontFamily, palette, ui } from '@/components/desig
 import { SmartLocationPicker } from '@/components/SmartLocationPicker';
 import { eventCategories, type Event, type EventCategory } from '@/types/event';
 import { supabase, supabaseConfigError } from '@/lib/supabase';
-import { loadActiveEvents } from '@/lib/mitrovica-time';
+import { useActiveEvents } from '@/lib/use-active-events';
 
 export function EventListScreen({ mine = false }: { mine?: boolean }) {
-  const [events, setEvents] = useState<Event[]>([]), [search, setSearch] = useState(''), [locationQuery, setLocationQuery] = useState(''), [location, setLocation] = useState(''), [category, setCategory] = useState<EventCategory | null>(null);
-  const [loading, setLoading] = useState(true), [error, setError] = useState(''), [userId, setUserId] = useState<string | null>(null);
+  const publicEvents = useActiveEvents(!mine);
+  const [myEvents, setEvents] = useState<Event[]>([]), [search, setSearch] = useState(''), [locationQuery, setLocationQuery] = useState(''), [location, setLocation] = useState(''), [category, setCategory] = useState<EventCategory | null>(null);
+  const [myLoading, setLoading] = useState(true), [myError, setError] = useState(''), [userId, setUserId] = useState<string | null>(null);
+  const events = mine ? myEvents : publicEvents.events;
+  const loading = mine ? myLoading : publicEvents.loading;
+  const error = mine ? myError : publicEvents.error;
   const { width } = useWindowDimensions();
   const columns = width > 1000 ? 3 : width > 680 ? 2 : 1;
   const load = useCallback(async () => {
+    if (!mine) { await publicEvents.refresh(); return; }
     if (!supabase) { setError(supabaseConfigError ?? 'Supabase nuk është konfiguruar.'); setLoading(false); return; }
     setLoading(true); setError('');
     try {
@@ -23,13 +28,11 @@ export function EventListScreen({ mine = false }: { mine?: boolean }) {
         const { data, error: queryError } = await supabase.from('eventet').select('*').eq('pronari_id', auth.user!.id).order('data', { ascending: true });
         if (queryError) throw queryError;
         setEvents((data ?? []) as Event[]);
-      } else {
-        setEvents(await loadActiveEvents(supabase));
       }
     } catch (e) { setError(e instanceof Error ? e.message : 'Nuk u lexuan eventet.'); }
     finally { setLoading(false); }
-  }, [mine]);
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  }, [mine, publicEvents.refresh]);
+  useFocusEffect(useCallback(() => { if (mine) void load(); }, [load, mine]));
   const locationTerm = location.split(',')[0].trim().toLocaleLowerCase('sq');
   const visible = events.filter(e => (!category || e.kategoria === category) && `${e.titulli} ${e.vendi}`.toLocaleLowerCase('sq').includes(search.trim().toLocaleLowerCase('sq')) && (!locationTerm || e.vendi.toLocaleLowerCase('sq').includes(locationTerm)));
   async function removeEvent(event: Event) {
@@ -50,6 +53,8 @@ export function EventListScreen({ mine = false }: { mine?: boolean }) {
     {!mine && <TextInput accessibilityLabel="Kërko evente" placeholder="Kërko event ose lokacion…" placeholderTextColor={palette.muted} value={search} onChangeText={setSearch} style={ui.input} />}
     {!mine && <SmartLocationPicker accessibilityLabel="Filtro sipas lokacionit" leadingIcon="pin" onChangeText={setLocationQuery} onLocationSelected={place => setLocation(place?.label ?? '')} placeholder="Zgjidh lokacion në Mitrovicë…" value={locationQuery} />}
     {!mine && <ScrollView horizontal style={{ flexGrow: 0, flexShrink: 0, height: 42 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}><Chip label="Të gjitha" selected={!category} onPress={() => setCategory(null)} />{eventCategories.map(c => <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(category === c ? null : c)} />)}</ScrollView>}
+    {!mine && publicEvents.offline && <Text accessibilityLiveRegion="polite" style={ui.body}>Pa lidhje. Po shfaqen eventet e ruajtura në pajisje.</Text>}
+    {!mine && publicEvents.storageWarning && <Text style={ui.body}>Kopja lokale nuk u ruajt. Hapësira e pajisjes mund të jetë plot.</Text>}
     {loading ? <ActivityIndicator color={palette.blue} /> : error ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>Nuk u ngarkua lista: {error}</Text><Pressable onPress={() => void load()}><Text style={{ color: palette.blue }}>Provo përsëri</Text></Pressable></View> : mine && !userId ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>Hyr në llogarinë tënde për të parë eventet e publikuara.</Text><Pressable onPress={() => router.push('/hyrja')}><Text style={{ color: palette.blue }}>Hyr në llogari →</Text></Pressable></View> : !visible.length ? <View style={[ui.panel, { gap: 14 }]}><Text style={ui.body}>{mine ? 'Nuk ke publikuar ende evente.' : 'Nuk u gjet asnjë event me këto kritere.'}</Text>{mine && <Pressable onPress={() => router.push('/shto-event' as never)}><Text style={{ color: palette.blue }}>Shto eventin e parë →</Text></Pressable>}</View> : <View style={styles.grid}>{visible.map(event => <View key={event.id} style={[styles.card, { width: columns === 3 ? '31.8%' : columns === 2 ? '48.5%' : '100%' }]}><Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/event/[id]', params: { id: String(event.id) } })}><EventArtwork event={event} height={180} /><View style={{ padding: 18, gap: 10 }}><Badge category={event.kategoria} /><Text style={styles.title}>{event.titulli}</Text><Text style={ui.body}>{event.data} · {event.ora.slice(0, 5)}</Text><Text style={ui.body}>{event.vendi}</Text>{mine && <Text style={styles.status}>Publikuar · mund të ndryshohet ose fshihet</Text>}</View></Pressable>{mine && <View style={styles.actions}><Pressable accessibilityRole="link" onPress={() => router.push({ pathname: '/shto-event' as never, params: { id: String(event.id) } as never })}><Text style={styles.actionText}>Ndrysho</Text></Pressable><Pressable accessibilityRole="button" onPress={() => confirmDelete(event)}><Text style={[styles.actionText, { color: '#B3A66A' }]}>Fshi</Text></Pressable></View>}</View>)}</View>}
     </ScrollView>
   </KeyboardAvoidingView>;
